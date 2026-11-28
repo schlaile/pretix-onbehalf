@@ -1,0 +1,56 @@
+{% extends "pretixcontrol/organizers/base.html" %}
+{% load i18n %}
+{% load bootstrap3 %}
+{% block title %}{% trans "Organizers of events" %}{% endblock %}
+{% block inner %}
+    <h1>{% trans "Organizers of events" %}</h1>
+    <p>
+        {% blocktrans trimmed %}
+            If this organizer account sells tickets for events that are actually organized by someone
+            else, for example an artist, enter them here. Every event then needs to state who organizes it.
+            Shop pages, tickets and emails show that tickets are sold in the name and on behalf of that party,
+            and events can only go live if their tax rules match the VAT status of the organizer.
+        {% endblocktrans %}
+    </p>
+    <a href="{% url "plugins:pretix_onbehalf:principal.add" organizer=request.organizer.slug %}" class="btn btn-default">
+        <span class="fa fa-plus"></span>
+        {% trans "Add an organizer" %}
+    </a>
+    <table class="table table-condensed table-hover">
+        <thead>
+        <tr>
+            <th>{% trans "Name" %}</th>
+            <th>{% trans "VAT status" %}</th>
+            <th>{% trans "External ID" context "onbehalf" %}</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for p in principals %}
+            <tr{% if not p.active %} class="text-muted"{% endif %}>
+                <td><strong>
+                    <a href="{% url "plugins:pretix_onbehalf:principal.edit" organizer=request.organizer.slug principal=p.id %}">{{ p.name }}</a>
+                </strong>{% if not p.active %} ({% trans "inactive" %}){% endif %}</td>
+                <td>{{ p.get_tax_status_display }}</td>
+                <td>{{ p.external_id }}</td>
+                <td class="text-right flip">
+                    <a href="{% url "plugins:pretix_onbehalf:principal.edit" organizer=request.organizer.slug principal=p.id %}"
+                            class="btn btn-default btn-sm"><i class="fa fa-edit"></i></a>
+                    <a href="{% url "plugins:pretix_onbehalf:principal.delete" organizer=request.organizer.slug principal=p.id %}"
+                            class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4"><em>{% trans "No organizers have been entered yet." %}</em></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <h2>{% trans "Settings" %}</h2>
+    <form action="" method="post" class="form-horizontal">
+        {% csrf_token %}
+        {% bootstrap_field settings_form.onbehalf_require_for_zero_tax layout="horizontal" %}
+        <div class="form-group submit-group">
+            <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,33 @@
+[project]
+name = "pretix-onbehalf"
+dynamic = ["version"]
+description = "Sell tickets in the name and on behalf of the actual event organizer"
+readme = "README.md"
+license = "Apache-2.0"
+keywords = ["pretix", "agency", "vat", "small business"]
+authors = [
+    {name = "Musik Schlaile"},
+]
+dependencies = []
+
+[project.entry-points."pretix.plugin"]
+pretix_onbehalf = "pretix_onbehalf:PretixPluginMeta"
+
+[project.entry-points."distutils.commands"]
+build = "pretix_plugin_build.build:CustomBuild"
+
+[build-system]
+requires = [
+    "setuptools",
+    "pretix-plugin-build",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = {attr = "pretix_onbehalf.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["pretix*"]
+namespaces = false

@@ -1,0 +1,4 @@
+[plugin]
+package = "pretix-onbehalf"
+modules = [ "pretix_onbehalf" ]
+marketplace_name = "onbehalf"

@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Organizers of events with address, tax data, VAT status, tax notice and
+  external ID, managed on organizer level and through the REST API.
+- Mandatory selection of the organizer per event, locked once orders exist.
+- Consistency checks between the VAT status of the organizer and the tax rules
+  of the products: events can not go live, checkout is refused and the event
+  dashboard shows a warning.
+- Statement "sold in the name and on behalf of" on the event page, checkout
+  confirmation and order page, placeholders for emails and ticket PDFs.
+- Snapshot of the organizer per order, exposed as `plugin_data.onbehalf` in
+  the order API.
+- German translation.

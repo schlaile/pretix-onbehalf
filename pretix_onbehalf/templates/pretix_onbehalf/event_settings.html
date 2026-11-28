@@ -1,0 +1,42 @@
+{% extends "pretixcontrol/event/settings_base.html" %}
+{% load i18n %}
+{% load bootstrap3 %}
+{% block inside %}
+    <h1>{% trans "Organizer of the event" %}</h1>
+    <p>
+        {% blocktrans trimmed %}
+            Select on whose behalf tickets for this event are sold. If someone else organizes the event,
+            shop pages, tickets and emails state that tickets are sold in their name and on their behalf.
+        {% endblocktrans %}
+    </p>
+    {% if issues %}
+        <div class="alert alert-danger">
+            <ul>{% for i in issues %}<li>{{ i }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% if locked %}
+        <div class="alert alert-info">
+            {% blocktrans trimmed %}
+                Orders exist for this event. Only users who may change the settings of the organizer account
+                can change the organizer of the event now.
+            {% endblocktrans %}
+        </div>
+    {% elif has_orders %}
+        <div class="alert alert-warning">
+            {% blocktrans trimmed %}
+                Orders exist for this event. Existing orders keep the organizer that was valid when they were
+                placed. Only change this if the selection was wrong.
+            {% endblocktrans %}
+        </div>
+    {% endif %}
+    <form action="" method="post" class="form-horizontal">
+        {% csrf_token %}
+        {% bootstrap_form_errors form %}
+        {% bootstrap_field form.principal layout="horizontal" %}
+        {% if not locked %}
+            <div class="form-group submit-group">
+                <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>
+            </div>
+        {% endif %}
+    </form>
+{% endblock %}

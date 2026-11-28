@@ -1,0 +1,345 @@
+# German translation of pretix-onbehalf.
+# This file is distributed under the same license as the pretix-onbehalf package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: pretix-onbehalf\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 16:03+0100\n"
+"PO-Revision-Date: 2026-11-28 16:10+0100\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps.py:17
+msgid "Sales on behalf of the event organizer"
+msgstr "Verkauf im Namen des Veranstalters"
+
+#: apps.py:20
+msgid ""
+"Sell tickets in the name and on behalf of the actual event organizer (e.g. "
+"an artist who is a small business owner), show the organizer on shop pages, "
+"tickets and emails, and refuse inconsistent tax settings."
+msgstr "Tickets im Namen und auf Rechnung des tatsächlichen Veranstalters verkaufen (z. B. eines Künstlers, der Kleinunternehmer ist), den Vertragspartner im Shop, auf Tickets und in E-Mails nennen und widersprüchliche Steuereinstellungen verhindern."
+
+#: checks.py:68
+msgid ""
+"You need to select on whose behalf tickets for this event are sold (event "
+"settings, \"Organizer of the event\")."
+msgstr "Sie müssen festlegen, in wessen Namen die Tickets für diese Veranstaltung verkauft werden (Einstellungen der Veranstaltung, \"Vertragspartner\")."
+
+#: checks.py:74
+msgid "The selected organizer of the event does not exist any more."
+msgstr "Der ausgewählte Vertragspartner existiert nicht mehr."
+
+#: checks.py:81
+#, python-brace-format
+msgid ""
+"The following products are sold without VAT: {items}. This is only allowed "
+"if the event is organized by a third party that does not charge VAT. Select "
+"that party as organizer of the event or correct the tax rules."
+msgstr "Folgende Produkte werden ohne Umsatzsteuer verkauft: {items}. Das ist nur zulässig, wenn ein Dritter die Veranstaltung durchführt, der keine Umsatzsteuer berechnet. Wählen Sie diesen als Vertragspartner aus oder korrigieren Sie die Steuerregeln."
+
+#: checks.py:91
+#, python-brace-format
+msgid "The selected organizer of the event ({name}) is inactive."
+msgstr "Der ausgewählte Vertragspartner ({name}) ist deaktiviert."
+
+#: checks.py:100
+#, python-brace-format
+msgid ""
+"{name} does not charge VAT, but the following products have a tax rule with "
+"VAT: {items}."
+msgstr "{name} berechnet keine Umsatzsteuer, folgende Produkte haben aber eine Steuerregel mit Umsatzsteuer: {items}."
+
+#: checks.py:107
+#, python-brace-format
+msgid ""
+"{name} does not charge VAT, but no tax notice is configured for this "
+"organizer."
+msgstr "{name} berechnet keine Umsatzsteuer, für diesen Vertragspartner ist aber kein Steuerhinweis hinterlegt."
+
+#: checks.py:114
+#, python-brace-format
+msgid ""
+"{name} charges VAT, but the following products are sold without VAT: {items}."
+msgstr "{name} berechnet Umsatzsteuer, folgende Produkte werden aber ohne Umsatzsteuer verkauft: {items}."
+
+#: forms.py:42
+msgid "This external ID is already in use."
+msgstr "Diese externe ID wird bereits verwendet."
+
+#: forms.py:51
+msgid "A tax notice is required if the organizer does not charge VAT."
+msgstr "Ein Steuerhinweis ist erforderlich, wenn der Vertragspartner keine Umsatzsteuer berechnet."
+
+#: forms.py:58 signals.py:86 signals.py:303
+#: templates/pretix_onbehalf/event_settings.html:5
+msgid "Organizer of the event"
+msgstr "Vertragspartner"
+
+#: forms.py:61
+msgid ""
+"Tickets are sold in the name and on behalf of this party. Shop pages, "
+"tickets and emails show it to the customer. After the first order, only "
+"users who may change the settings of the organizer account can change it."
+msgstr "Die Tickets werden im Namen und auf Rechnung dieses Vertragspartners verkauft. Shop, Tickets und E-Mails nennen ihn den Kunden. Nach der ersten Bestellung können ihn nur noch Benutzer ändern, die die Einstellungen des Veranstalterkontos ändern dürfen."
+
+#: forms.py:75
+#, python-brace-format
+msgid "{name} (this organizer account itself)"
+msgstr "{name} (dieses Veranstalterkonto selbst)"
+
+#: forms.py:83
+#, python-brace-format
+msgid "{name} (inactive)"
+msgstr "{name} (deaktiviert)"
+
+#: forms.py:92
+msgid "Events of this organizer account must not sell products without VAT"
+msgstr "Eigene Veranstaltungen dürfen keine Produkte ohne Umsatzsteuer verkaufen"
+
+#: forms.py:94
+msgid ""
+"If checked, products without VAT can only be sold for events that are "
+"organized by someone else who does not charge VAT. Uncheck this only if this "
+"organizer account itself sells VAT exempt tickets."
+msgstr "Wenn aktiviert, können Produkte ohne Umsatzsteuer nur für Veranstaltungen eines Vertragspartners verkauft werden, der keine Umsatzsteuer berechnet. Deaktivieren Sie das nur, wenn dieses Veranstalterkonto selbst umsatzsteuerfreie Tickets verkauft."
+
+#: models.py:20
+msgid "Charges VAT (regular taxation)"
+msgstr "Berechnet Umsatzsteuer (Regelbesteuerung)"
+
+#: models.py:21
+msgid "Small business, does not charge VAT"
+msgstr "Kleinunternehmer, berechnet keine Umsatzsteuer"
+
+#: models.py:22
+msgid "Exempt from VAT for other reasons"
+msgstr "Aus anderen Gründen umsatzsteuerbefreit"
+
+#: models.py:31 templates/pretix_onbehalf/principals.html:22
+msgid "Name"
+msgstr "Name"
+
+#: models.py:32
+msgid "Address"
+msgstr "Adresse"
+
+#: models.py:33
+msgid "ZIP code"
+msgstr "Postleitzahl"
+
+#: models.py:34
+msgid "City"
+msgstr "Ort"
+
+#: models.py:35
+msgid "Country"
+msgstr "Land"
+
+#: models.py:39
+msgid "Tax ID"
+msgstr "Steuernummer"
+
+#: models.py:40
+msgid "Domestic tax number, if any."
+msgstr "Inländische Steuernummer, falls vorhanden."
+
+#: models.py:42
+msgid "VAT ID"
+msgstr "USt-IdNr."
+
+#: models.py:47 templates/pretix_onbehalf/principals.html:23
+msgid "VAT status"
+msgstr "Umsatzsteuer"
+
+#: models.py:52
+msgid "Tax notice"
+msgstr "Steuerhinweis"
+
+#: models.py:54
+msgid ""
+"Shown together with the organizer on shop pages, tickets and emails. "
+"Required if the organizer does not charge VAT, e.g. \"No VAT is charged as "
+"the organizer is a small business owner (§ 19 UStG).\""
+msgstr "Wird zusammen mit dem Vertragspartner im Shop, auf Tickets und in E-Mails angezeigt. Erforderlich, wenn der Vertragspartner keine Umsatzsteuer berechnet, z. B. \"Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.\""
+
+#: models.py:63 templates/pretix_onbehalf/principals.html:24
+msgctxt "onbehalf"
+msgid "External ID"
+msgstr "Externe ID"
+
+#: models.py:65
+msgid ""
+"Reference to this party in your accounting or ERP system. Must be unique "
+"within the organizer account."
+msgstr "Verweis auf diesen Vertragspartner in Ihrer Buchhaltung oder Warenwirtschaft. Muss innerhalb des Veranstalterkontos eindeutig sein."
+
+#: models.py:71
+msgid "Active"
+msgstr "Aktiv"
+
+#: models.py:72
+msgid "Inactive entries can not be selected for events any more."
+msgstr "Deaktivierte Einträge können für Veranstaltungen nicht mehr ausgewählt werden."
+
+#: signals.py:45
+msgid ""
+"Tickets for this event can currently not be sold due to a configuration "
+"problem. Please contact the organizer."
+msgstr "Tickets für diese Veranstaltung können wegen eines Konfigurationsproblems derzeit nicht verkauft werden. Bitte wenden Sie sich an den Veranstalter."
+
+#: signals.py:153
+msgid "No VAT is charged as the organizer is a small business owner."
+msgstr "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
+
+#: signals.py:213
+msgid "Organizer of the event (on whose behalf tickets are sold)"
+msgstr "Vertragspartner (in dessen Namen verkauft wird)"
+
+#: signals.py:218
+msgid "Address of the organizer of the event"
+msgstr "Adresse des Vertragspartners"
+
+#: signals.py:223
+msgid "Statement: sold in the name and on behalf of the organizer"
+msgstr "Hinweis: Verkauf im Namen und auf Rechnung des Vertragspartners"
+
+#: signals.py:249
+msgid "Select an active organizer of this organizer account."
+msgstr "Wählen Sie einen aktiven Vertragspartner dieses Veranstalterkontos."
+
+#: signals.py:256
+msgid ""
+"The organizer of the event can not be changed any more since orders exist "
+"for this event."
+msgstr "Der Vertragspartner kann nicht mehr geändert werden, da für diese Veranstaltung bereits Bestellungen existieren."
+
+#: signals.py:283 templates/pretix_onbehalf/principals.html:4
+#: templates/pretix_onbehalf/principals.html:6
+msgid "Organizers of events"
+msgstr "Vertragspartner"
+
+#: snapshot.py:76
+#, python-brace-format
+msgid ""
+"{seller} sells tickets for this event in the name and on behalf of the "
+"organizer of the event: {name}, {address}."
+msgstr "{seller} verkauft die Tickets für diese Veranstaltung im Namen und auf Rechnung des Veranstalters: {name}, {address}."
+
+#: snapshot.py:85
+#, python-brace-format
+msgid "VAT ID: {vat_id}"
+msgstr "USt-IdNr.: {vat_id}"
+
+#: snapshot.py:87
+#, python-brace-format
+msgid "Tax ID: {tax_id}"
+msgstr "Steuernummer: {tax_id}"
+
+#: templates/pretix_onbehalf/event_settings.html:7
+msgid ""
+"Select on whose behalf tickets for this event are sold. If someone else "
+"organizes the event, shop pages, tickets and emails state that tickets are "
+"sold in their name and on their behalf."
+msgstr "Legen Sie fest, in wessen Namen die Tickets für diese Veranstaltung verkauft werden. Führt ein Dritter die Veranstaltung durch, weisen Shop, Tickets und E-Mails darauf hin, dass in seinem Namen und auf seine Rechnung verkauft wird."
+
+#: templates/pretix_onbehalf/event_settings.html:19
+msgid ""
+"Orders exist for this event. Only users who may change the settings of the "
+"organizer account can change the organizer of the event now."
+msgstr "Für diese Veranstaltung existieren Bestellungen. Den Vertragspartner können jetzt nur noch Benutzer ändern, die die Einstellungen des Veranstalterkontos ändern dürfen."
+
+#: templates/pretix_onbehalf/event_settings.html:26
+msgid ""
+"Orders exist for this event. Existing orders keep the organizer that was "
+"valid when they were placed. Only change this if the selection was wrong."
+msgstr "Für diese Veranstaltung existieren Bestellungen. Bestehende Bestellungen behalten den Vertragspartner, der bei der Bestellung galt. Ändern Sie die Auswahl nur, wenn sie falsch war."
+
+#: templates/pretix_onbehalf/event_settings.html:38
+#: templates/pretix_onbehalf/principal_edit.html:15
+#: templates/pretix_onbehalf/principals.html:53
+msgid "Save"
+msgstr "Speichern"
+
+#: templates/pretix_onbehalf/principal_delete.html:4
+msgid "Delete organizer:"
+msgstr "Vertragspartner löschen:"
+
+#: templates/pretix_onbehalf/principal_delete.html:8
+msgid "Are you sure you want to delete this organizer?"
+msgstr "Möchten Sie diesen Vertragspartner wirklich löschen?"
+
+#: templates/pretix_onbehalf/principal_delete.html:10 views.py:145
+msgid "This organizer is used by events and can only be deactivated."
+msgstr "Dieser Vertragspartner wird von Veranstaltungen verwendet und kann nur deaktiviert werden."
+
+#: templates/pretix_onbehalf/principal_delete.html:14
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: templates/pretix_onbehalf/principal_delete.html:17
+msgid "Delete"
+msgstr "Löschen"
+
+#: templates/pretix_onbehalf/principal_edit.html:6
+msgid "Organizer of events:"
+msgstr "Vertragspartner:"
+
+#: templates/pretix_onbehalf/principal_edit.html:8
+#: templates/pretix_onbehalf/principals.html:17
+msgid "Add an organizer"
+msgstr "Vertragspartner hinzufügen"
+
+#: templates/pretix_onbehalf/principal_edit.html:20
+msgid "Events"
+msgstr "Veranstaltungen"
+
+#: templates/pretix_onbehalf/principals.html:8
+msgid ""
+"If this organizer account sells tickets for events that are actually "
+"organized by someone else, for example an artist, enter them here. Every "
+"event then needs to state who organizes it. Shop pages, tickets and emails "
+"show that tickets are sold in the name and on behalf of that party, and "
+"events can only go live if their tax rules match the VAT status of the "
+"organizer."
+msgstr "Verkauft dieses Veranstalterkonto Tickets für Veranstaltungen, die eigentlich ein Dritter durchführt, zum Beispiel ein Künstler, tragen Sie diesen hier ein. Jede Veranstaltung muss dann angeben, wer sie durchführt. Shop, Tickets und E-Mails weisen darauf hin, dass im Namen und auf Rechnung dieses Vertragspartners verkauft wird, und eine Veranstaltung geht erst live, wenn ihre Steuerregeln zur Umsatzsteuer des Vertragspartners passen."
+
+#: templates/pretix_onbehalf/principals.html:33
+msgid "inactive"
+msgstr "deaktiviert"
+
+#: templates/pretix_onbehalf/principals.html:44
+msgid "No organizers have been entered yet."
+msgstr "Es sind noch keine Vertragspartner eingetragen."
+
+#: templates/pretix_onbehalf/principals.html:48
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: views.py:74 views.py:126 views.py:218
+msgid "Your changes have been saved."
+msgstr "Ihre Änderungen wurden gespeichert."
+
+#: views.py:76 views.py:91
+msgid "Your changes could not be saved."
+msgstr "Ihre Änderungen konnten nicht gespeichert werden."
+
+#: views.py:108
+msgid "The organizer has been created."
+msgstr "Der Vertragspartner wurde angelegt."
+
+#: views.py:150
+msgid "The selected object has been deleted."
+msgstr "Das ausgewählte Objekt wurde gelöscht."
+
+#: views.py:198
+msgid "The organizer of the event can not be changed any more."
+msgstr "Der Vertragspartner kann nicht mehr geändert werden."
+
+#: views.py:222
+msgid "We could not save your changes. See below for details."
+msgstr "Ihre Änderungen konnten nicht gespeichert werden. Details finden Sie unten."
