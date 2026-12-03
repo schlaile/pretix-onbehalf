@@ -46,7 +46,8 @@ can see that the contract is concluded with the artist and not with the shop.
   behalf of the organizer of the event, less your commission with VAT, as a PDF
   with a consecutive number. Issued settlements are never changed, but can be
   reversed. Cancellations and orders after a settlement are part of the next
-  one. Sales outside of pretix and advance payments can be added. Requires the
+  one. The PDF contains the commission as e-invoice (ZUGFeRD / Factur-X,
+  profile EN 16931). Sales outside of pretix and advance payments can be added. Requires the
   invoice address and the VAT rate on the commission in the settings.
 - **REST API**
   - `/api/v1/organizers/{organizer}/onbehalf_settlements/`: list issued
@@ -85,7 +86,7 @@ Requires pretix 2026.1 or newer. Tested with pretix 2026.9.
 - Invoices issued by pretix are not changed yet. If you let pretix issue
   invoices, the invoice issuer needs to be configured separately.
 - Settlements do not support a principal in a different country (no reverse
-  charge), and are PDF documents, not structured e-invoices (EN 16931).
+  charge). The e-invoice covers the taxed commission only.
 - The plugin does not give legal or tax advice. Whether tickets are sold as an
   agent, and which tax notice is required, depends on your contracts and your
   jurisdiction.

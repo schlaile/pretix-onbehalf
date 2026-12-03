@@ -5,6 +5,7 @@ from io import BytesIO
 import pytest
 from django.utils.timezone import now
 from django_scopes import scopes_disabled
+from lxml import etree
 from pretix.base.models import Order
 from pypdf import PdfReader
 
@@ -277,3 +278,45 @@ def test_api(ready, ticket, api_client, readonly_api_client):
     assert api_client.post(base, {}).status_code in (403, 405)
     assert readonly_api_client.get(base).status_code == 403
     assert readonly_api_client.get(f"{base}{s.pk}/pdf/").status_code == 403
+
+
+def invoice_xml(settlement):
+    with settlement.file.open("rb") as f:
+        reader = PdfReader(BytesIO(f.read()))
+    assert "/OutputIntents" in reader.trailer["/Root"]
+    return etree.fromstring(reader.attachments["factur-x.xml"][0])
+
+
+def value(xml, tag):
+    return [e.text for e in xml.iter("{*}" + tag)]
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_e_invoice(ready, ticket):
+    make_order(ready, ticket, "AAAAA", [D("100.00")])
+    s = settle(ready)
+    xml = invoice_xml(s)
+    assert "S-00001" in value(xml, "ID")
+    assert "380" in value(xml, "TypeCode")
+    for tag, expected in (
+        ("TaxBasisTotalAmount", "27.73"),
+        ("TaxTotalAmount", "5.27"),
+        ("GrandTotalAmount", "33.00"),
+        ("TotalPrepaidAmount", "33.00"),
+        ("DuePayableAmount", "0.00"),
+    ):
+        assert value(xml, tag) == [expected], tag
+    r = invoice_xml(reverse_settlement(s))
+    assert "381" in value(r, "TypeCode")
+    assert value(r, "GrandTotalAmount") == ["33.00"]
+    assert "S-00001" in value(r, "IssuerAssignedID")
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_no_e_invoice_without_commission(ready, ticket):
+    make_order(ready, ticket, "AAAAA", [D("100.00")])
+    s = create_settlement(ready, D("0"))
+    with s.file.open("rb") as f:
+        assert not PdfReader(BytesIO(f.read())).attachments

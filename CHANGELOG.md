@@ -3,7 +3,8 @@
 ## 0.2.0 (unreleased)
 
 - Settlements with the organizer of the event: ticket money less commission
-  with VAT, PDF document with consecutive number, reversal, REST API.
+  with VAT, PDF document with consecutive number and embedded e-invoice
+  (ZUGFeRD / Factur-X), reversal, REST API.
 
 ## 0.1.0 (unreleased)
 
