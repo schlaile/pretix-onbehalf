@@ -50,7 +50,9 @@ can see that the contract is concluded with the artist and not with the shop.
   invoice address and the VAT rate on the commission in the settings.
 - **REST API**
   - `/api/v1/organizers/{organizer}/onbehalf_settlements/`: list issued
-    settlements, `…/{id}/pdf/` for the document.
+    settlements in order of issue, with all amounts and the order positions they
+    contain. Fetch new ones with `?sequence__gt=`. `…/{id}/pdf/` returns the
+    document.
   - `/api/v1/organizers/{organizer}/onbehalf_principals/`: list, create,
     update and delete organizers (filters: `external_id`, `active`). Writing
     requires the permission to change organizer settings. Organizers in use

@@ -260,6 +260,19 @@ def test_api(ready, ticket, api_client, readonly_api_client):
     assert row["number"] == "S-00001"
     assert row["external_id"] == "L-4711"
     assert row["commission_tax"] == "5.27"
+    assert row["commission_net"] == "27.73"
+    assert (row["currency"], row["commission_tax_rate"]) == ("EUR", "19")
+    assert row["date"] == s.data["date"]
+    assert [(p["order"], p["positionid"], p["amount"]) for p in row["positions"]] == [
+        ("AAAAA", 1, "100.00")
+    ]
+    with scopes_disabled():
+        reverse_settlement(s)
+    rows = api_client.get(base).data["results"]
+    assert [r["number"] for r in rows] == ["S-00001", "S-00002"]
+    rows = api_client.get(base + "?sequence__gt=1").data["results"]
+    assert [(r["number"], r["reverses"]) for r in rows] == [("S-00002", "S-00001")]
+    assert rows[0]["positions"][0]["amount"] == "-100.00"
     assert api_client.get(f"{base}{s.pk}/pdf/").status_code == 200
     assert api_client.post(base, {}).status_code in (403, 405)
     assert readonly_api_client.get(base).status_code == 403

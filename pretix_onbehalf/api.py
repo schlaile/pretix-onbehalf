@@ -1,11 +1,11 @@
 from django.db import transaction
 from django.http import FileResponse
-from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.rest_framework import CharFilter, DjangoFilterBackend, FilterSet, NumberFilter
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 
-from .models import Principal, Settlement
+from .models import Principal, Settlement, SettlementPosition
 
 
 class PrincipalSerializer(serializers.ModelSerializer):
@@ -99,25 +99,55 @@ class PrincipalViewSet(viewsets.ModelViewSet):
         instance.delete()
 
 
+class SettlementPositionSerializer(serializers.ModelSerializer):
+    order = serializers.CharField(source="position.order.code", read_only=True)
+    position = serializers.IntegerField(source="position_id", read_only=True)
+    positionid = serializers.IntegerField(source="position.positionid", read_only=True)
+
+    class Meta:
+        model = SettlementPosition
+        fields = ("order", "position", "positionid", "amount")
+
+
+class SettlementFilter(FilterSet):
+    number = CharFilter(field_name="number")
+    sequence__gt = NumberFilter(field_name="sequence", lookup_expr="gt")
+    # Not a model choice filter: that needs a scope at import time
+    principal = NumberFilter(field_name="principal_id")
+
+
 class SettlementSerializer(serializers.ModelSerializer):
     event = serializers.SlugRelatedField(slug_field="slug", read_only=True)
     external_id = serializers.CharField(source="principal.external_id", read_only=True)
     reverses = serializers.SlugRelatedField(slug_field="number", read_only=True)
+    date = serializers.CharField(source="data.date", read_only=True)
+    currency = serializers.CharField(source="data.currency", read_only=True)
+    commission_net = serializers.CharField(source="data.commission_net", read_only=True)
+    commission_tax_rate = serializers.CharField(
+        source="data.commission_tax_rate", read_only=True
+    )
+    positions = SettlementPositionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Settlement
         fields = (
             "id",
+            "sequence",
             "number",
+            "date",
             "created",
             "event",
             "principal",
             "external_id",
             "reverses",
+            "currency",
             "revenue",
-            "commission_gross",
+            "commission_net",
+            "commission_tax_rate",
             "commission_tax",
+            "commission_gross",
             "payout",
+            "positions",
             "data",
         )
 
@@ -127,11 +157,14 @@ class SettlementViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Settlement.objects.none()
     permission = "organizer.settings.general:write"
     filter_backends = (DjangoFilterBackend,)
-    filterset_fields = ("number", "principal")
+    filterset_class = SettlementFilter
 
     def get_queryset(self):
-        return Settlement.objects.filter(organizer=self.request.organizer).select_related(
-            "event", "principal", "reverses"
+        return (
+            Settlement.objects.filter(organizer=self.request.organizer)
+            .select_related("event", "principal", "reverses")
+            .prefetch_related("positions__position__order")
+            .order_by("sequence")
         )
 
     @action(detail=True, methods=["GET"])
