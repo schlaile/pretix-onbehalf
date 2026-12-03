@@ -1,0 +1,72 @@
+{% extends "pretixcontrol/event/base.html" %}
+{% load i18n %}
+{% load bootstrap3 %}
+{% load money %}
+{% block title %}{% trans "Settlement" %}{% endblock %}
+{% block content %}
+    <h1>{% trans "Settlement with the organizer of the event" %}</h1>
+    {% if settlements %}
+        <table class="table table-condensed">
+            <thead><tr>
+                <th>{% trans "Number" %}</th><th>{% trans "Date" %}</th>
+                <th>{% trans "Organizer of the event" %}</th>
+                <th class="text-right flip">{% trans "Ticket money" %}</th>
+                <th class="text-right flip">{% trans "Commission" %}</th>
+                <th class="text-right flip">{% trans "Payable" %}</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for s in settlements %}
+                <tr>
+                    <td><strong>{{ s.number }}</strong>
+                        {% if s.reverses %}<br><small>{% blocktrans trimmed with number=s.reverses.number %}Reversal of {{ number }}{% endblocktrans %}</small>{% endif %}
+                        {% if s.reversed_by %}<br><small>{% trans "reversed" %}</small>{% endif %}
+                    </td>
+                    <td>{{ s.created|date:"SHORT_DATE_FORMAT" }}</td>
+                    <td>{{ s.principal.name }}</td>
+                    <td class="text-right flip">{{ s.revenue|money:request.event.currency }}</td>
+                    <td class="text-right flip">{{ s.commission_gross|money:request.event.currency }}</td>
+                    <td class="text-right flip">{{ s.payout|money:request.event.currency }}</td>
+                    <td class="text-right flip">
+                        <a class="btn btn-default btn-sm" href="{% url "plugins:pretix_onbehalf:settlement.pdf" organizer=request.organizer.slug event=request.event.slug settlement=s.pk %}"><span class="fa fa-download"></span> PDF</a>
+                        {% if may_write and not s.reverses and not s.reversed_by %}
+                            <form class="helper-display-inline" method="post" action="{% url "plugins:pretix_onbehalf:settlement.reverse" organizer=request.organizer.slug event=request.event.slug settlement=s.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-danger btn-sm">{% trans "Reverse" %}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    {% if errors %}
+        <div class="alert alert-danger"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+    {% elif may_write %}
+        <h2>{% trans "New settlement" %}</h2>
+        {% for w in warnings %}<div class="alert alert-warning">{{ w }}</div>{% endfor %}
+        <form method="post" class="form-horizontal">
+            {% csrf_token %}
+            {% bootstrap_form form layout="control" %}
+            {% if data %}
+                <table class="table table-condensed">
+                    {% for l in data.lines %}
+                        <tr><td>{% if l.count %}{{ l.count }} × {% endif %}{{ l.name }}</td><td class="text-right flip">{{ l.amount|money:request.event.currency }}</td></tr>
+                    {% empty %}
+                        <tr><td colspan="2"><em>{% trans "There is nothing to settle." %}</em></td></tr>
+                    {% endfor %}
+                    <tr><th>{% trans "Ticket money" %}</th><th class="text-right flip">{{ data.revenue|money:request.event.currency }}</th></tr>
+                    <tr><td>{% trans "Commission including VAT" %}</td><td class="text-right flip">{{ data.commission_gross|money:request.event.currency }}</td></tr>
+                    <tr><td>{% trans "of which VAT" %}</td><td class="text-right flip">{{ data.commission_tax|money:request.event.currency }}</td></tr>
+                    {% if data.advance %}<tr><td>{{ data.advance.name }}</td><td class="text-right flip">{{ data.advance.amount|money:request.event.currency }}</td></tr>{% endif %}
+                    <tr><th>{% trans "Payable to the organizer of the event" %}</th><th class="text-right flip">{{ data.payout|money:request.event.currency }}</th></tr>
+                </table>
+                <input type="hidden" name="expected" value="{{ expected }}">
+            {% endif %}
+            <div class="form-group submit-group">
+                <button type="submit" name="action" value="preview" class="btn btn-default">{% trans "Preview" %}</button>
+                {% if data %}<button type="submit" name="action" value="create" class="btn btn-primary">{% trans "Issue settlement" %}</button>{% endif %}
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}

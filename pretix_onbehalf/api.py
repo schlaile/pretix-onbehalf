@@ -1,9 +1,11 @@
 from django.db import transaction
+from django.http import FileResponse
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import serializers, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 
-from .models import Principal
+from .models import Principal, Settlement
 
 
 class PrincipalSerializer(serializers.ModelSerializer):
@@ -21,6 +23,7 @@ class PrincipalSerializer(serializers.ModelSerializer):
             "tax_status",
             "tax_notice",
             "external_id",
+            "commission_percent",
             "active",
         )
 
@@ -94,3 +97,48 @@ class PrincipalViewSet(viewsets.ModelViewSet):
             auth=self.request.auth,
         )
         instance.delete()
+
+
+class SettlementSerializer(serializers.ModelSerializer):
+    event = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+    external_id = serializers.CharField(source="principal.external_id", read_only=True)
+    reverses = serializers.SlugRelatedField(slug_field="number", read_only=True)
+
+    class Meta:
+        model = Settlement
+        fields = (
+            "id",
+            "number",
+            "created",
+            "event",
+            "principal",
+            "external_id",
+            "reverses",
+            "revenue",
+            "commission_gross",
+            "commission_tax",
+            "payout",
+            "data",
+        )
+
+
+class SettlementViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = SettlementSerializer
+    queryset = Settlement.objects.none()
+    permission = "organizer.settings.general:write"
+    filter_backends = (DjangoFilterBackend,)
+    filterset_fields = ("number", "principal")
+
+    def get_queryset(self):
+        return Settlement.objects.filter(organizer=self.request.organizer).select_related(
+            "event", "principal", "reverses"
+        )
+
+    @action(detail=True, methods=["GET"])
+    def pdf(self, request, **kwargs):
+        settlement = self.get_object()
+        return FileResponse(
+            settlement.file.open("rb"),
+            filename="{}.pdf".format(settlement.number),
+            content_type="application/pdf",
+        )

@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+from django.views import View
 from django.views.generic import CreateView, FormView, ListView, UpdateView
 from pretix.control.permissions import (
     EventPermissionRequiredMixin,
@@ -14,9 +16,22 @@ from pretix.control.views.organizer import OrganizerDetailViewMixin
 from pretix.helpers.compat import CompatDeleteView
 
 from .checks import event_issues
-from .forms import EventPrincipalForm, OrganizerOnBehalfSettingsForm, PrincipalForm
-from .models import Principal
+from .forms import (
+    EventPrincipalForm,
+    OrganizerOnBehalfSettingsForm,
+    PrincipalForm,
+    SettlementForm,
+)
+from .models import Principal, Settlement
 from .settings import SETTING_KEY, events_using_principal, get_selection
+from .settlement import (
+    SettlementError,
+    calculate,
+    create_settlement,
+    fingerprint,
+    preconditions,
+    reverse_settlement,
+)
 from .signals import validate_selection
 
 ORGA_PERMISSION = "organizer.settings.general:write"
@@ -221,3 +236,115 @@ class EventPrincipalView(EventSettingsViewMixin, EventPermissionRequiredMixin, F
     def form_invalid(self, form):
         messages.error(self.request, _("We could not save your changes. See below for details."))
         return super().form_invalid(form)
+
+
+def settlements_url(event):
+    return reverse(
+        "plugins:pretix_onbehalf:settlements",
+        kwargs={"organizer": event.organizer.slug, "event": event.slug},
+    )
+
+
+def _pair(data, key):
+    if data.get(key + "_amount"):
+        return data[key + "_description"], data[key + "_amount"]
+
+
+class SettlementView(EventPermissionRequiredMixin, FormView):
+    permission = "event.orders:read"
+    template_name = "pretix_onbehalf/settlements.html"
+    form_class = SettlementForm
+
+    def may_write(self):
+        return self.request.user.has_event_permission(
+            self.request.organizer, self.request.event, "event.orders:write", request=self.request
+        )
+
+    def get_initial(self):
+        principal, errors = preconditions(self.request.event)
+        if principal:
+            return {"commission_percent": principal.commission_percent}
+        return {}
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        event = self.request.event
+        principal, ctx["errors"] = preconditions(event)
+        ctx["may_write"] = self.may_write()
+        ctx["settlements"] = Settlement.objects.filter(event=event).select_related(
+            "principal", "reverses", "reversed_by"
+        )
+        if ctx["errors"]:
+            return ctx
+        form = ctx["form"]
+        cleaned = None
+        if form.is_bound:
+            if form.is_valid():
+                cleaned = form.cleaned_data
+        elif form.initial.get("commission_percent") is not None:
+            cleaned = {"commission_percent": form.initial["commission_percent"]}
+        if cleaned:
+            ctx["data"], __, ctx["warnings"] = calculate(
+                event,
+                principal,
+                cleaned["commission_percent"],
+                _pair(cleaned, "other"),
+                _pair(cleaned, "advance"),
+            )
+            ctx["expected"] = fingerprint(ctx["data"])
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        if not self.may_write():
+            messages.error(request, _("You do not have permission to do this."))
+            return redirect(settlements_url(request.event))
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        if self.request.POST.get("action") != "create":
+            return self.render_to_response(self.get_context_data(form=form))
+        try:
+            settlement = create_settlement(
+                self.request.event,
+                form.cleaned_data["commission_percent"],
+                _pair(form.cleaned_data, "other"),
+                _pair(form.cleaned_data, "advance"),
+                expected=self.request.POST.get("expected", ""),
+                user=self.request.user,
+            )
+        except SettlementError as e:
+            messages.error(self.request, str(e))
+            return self.render_to_response(self.get_context_data(form=form))
+        messages.success(
+            self.request, _("Settlement {number} has been issued.").format(number=settlement.number)
+        )
+        return redirect(settlements_url(self.request.event))
+
+
+class SettlementPDFView(EventPermissionRequiredMixin, View):
+    permission = "event.orders:read"
+
+    def get(self, request, *args, **kwargs):
+        settlement = get_object_or_404(Settlement, event=request.event, pk=kwargs["settlement"])
+        return FileResponse(
+            settlement.file.open("rb"),
+            filename="{}.pdf".format(settlement.number),
+            content_type="application/pdf",
+        )
+
+
+class SettlementReverseView(EventPermissionRequiredMixin, View):
+    permission = "event.orders:write"
+
+    def post(self, request, *args, **kwargs):
+        settlement = get_object_or_404(Settlement, event=request.event, pk=kwargs["settlement"])
+        try:
+            reversal = reverse_settlement(settlement, user=request.user)
+        except SettlementError as e:
+            messages.error(request, str(e))
+        else:
+            messages.success(
+                request,
+                _("Settlement {number} has been issued.").format(number=reversal.number),
+            )
+        return redirect(settlements_url(request.event))

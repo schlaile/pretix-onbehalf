@@ -2,7 +2,7 @@ from django.urls import re_path
 from pretix.api.urls import orga_router
 
 from . import views
-from .api import PrincipalViewSet
+from .api import PrincipalViewSet, SettlementViewSet
 
 urlpatterns = [
     re_path(
@@ -30,6 +30,22 @@ urlpatterns = [
         views.EventPrincipalView.as_view(),
         name="event.settings",
     ),
+    re_path(
+        r"^control/event/(?P<organizer>[^/]+)/(?P<event>[^/]+)/onbehalf/settlements/$",
+        views.SettlementView.as_view(),
+        name="settlements",
+    ),
+    re_path(
+        r"^control/event/(?P<organizer>[^/]+)/(?P<event>[^/]+)/onbehalf/settlements/(?P<settlement>\d+)/pdf$",
+        views.SettlementPDFView.as_view(),
+        name="settlement.pdf",
+    ),
+    re_path(
+        r"^control/event/(?P<organizer>[^/]+)/(?P<event>[^/]+)/onbehalf/settlements/(?P<settlement>\d+)/reverse$",
+        views.SettlementReverseView.as_view(),
+        name="settlement.reverse",
+    ),
 ]
 
 orga_router.register("onbehalf_principals", PrincipalViewSet)
+orga_router.register("onbehalf_settlements", SettlementViewSet)

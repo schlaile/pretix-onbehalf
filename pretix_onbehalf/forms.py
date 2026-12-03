@@ -20,6 +20,7 @@ class PrincipalForm(I18nModelForm):
             "tax_status",
             "tax_notice",
             "external_id",
+            "commission_percent",
             "active",
         ]
         widgets = {
@@ -87,6 +88,45 @@ class EventPrincipalForm(forms.Form):
             self.fields["principal"].disabled = True
 
 
+class SettlementForm(forms.Form):
+    commission_percent = forms.DecimalField(
+        label=_("Commission (%)"),
+        min_value=0,
+        max_value=100,
+        max_digits=5,
+        decimal_places=2,
+        localize=True,
+        help_text=_("Your share of the ticket price, VAT on the commission included."),
+    )
+    other_description = forms.CharField(
+        label=_("Other ticket sales"),
+        required=False,
+        max_length=200,
+        help_text=_("Tickets you sold for this event outside of pretix, e.g. at the till."),
+    )
+    other_amount = forms.DecimalField(
+        label=_("Amount"), required=False, max_digits=10, decimal_places=2, localize=True
+    )
+    advance_description = forms.CharField(
+        label=_("Amounts already paid to the organizer of the event"),
+        required=False,
+        max_length=200,
+        help_text=_("E.g. advance payments, or money collected by the organizer of the event."),
+    )
+    advance_amount = forms.DecimalField(
+        label=_("Amount"), required=False, max_digits=10, decimal_places=2, localize=True
+    )
+
+    def clean(self):
+        data = super().clean()
+        for key in ("other", "advance"):
+            if bool(data.get(key + "_amount")) != bool(data.get(key + "_description")):
+                self.add_error(
+                    key + "_amount", _("Enter both a description and an amount, or neither.")
+                )
+        return data
+
+
 class OrganizerOnBehalfSettingsForm(SettingsForm):
     onbehalf_require_for_zero_tax = forms.BooleanField(
         label=_("Events of this organizer account must not sell products without VAT"),
@@ -96,4 +136,14 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
             "this organizer account itself sells VAT exempt tickets."
         ),
         required=False,
+    )
+    onbehalf_commission_tax_rate = forms.DecimalField(
+        label=_("VAT rate on your commission (%)"),
+        required=False,
+        min_value=0,
+        max_value=100,
+        help_text=_("Required for settlements."),
+    )
+    onbehalf_settlement_prefix = forms.CharField(
+        label=_("Prefix of settlement numbers"), required=False, max_length=30
     )

@@ -20,6 +20,7 @@ from pretix.base.signals import (
 )
 from pretix.control.signals import (
     event_dashboard_top,
+    nav_event,
     nav_event_settings,
     nav_organizer,
 )
@@ -292,7 +293,7 @@ def nav_orga(sender, request=None, organizer=None, **kwargs):
 
 
 @receiver(nav_event_settings, dispatch_uid="onbehalf_nav_event")
-def nav_event(sender, request=None, **kwargs):
+def nav_event_principal(sender, request=None, **kwargs):
     if not request.user.has_event_permission(
         request.organizer, request.event, "event.settings.general:write", request=request
     ):
@@ -307,5 +308,29 @@ def nav_event(sender, request=None, **kwargs):
             ),
             "active": url.namespace == "plugins:pretix_onbehalf"
             and url.url_name == "event.settings",
+        }
+    ]
+
+
+@receiver(nav_event, dispatch_uid="onbehalf_nav_settlements")
+def nav_settlements(sender, request=None, **kwargs):
+    if get_selection(sender) in ("", SELF) or not request.user.has_event_permission(
+        request.organizer, request.event, "event.orders:read", request=request
+    ):
+        return []
+    url = resolve(request.path_info)
+    return [
+        {
+            "label": _("Settlement"),
+            "url": reverse(
+                "plugins:pretix_onbehalf:settlements",
+                kwargs={"organizer": request.organizer.slug, "event": request.event.slug},
+            ),
+            "parent": reverse(
+                "control:event.orders",
+                kwargs={"organizer": request.organizer.slug, "event": request.event.slug},
+            ),
+            "active": url.namespace == "plugins:pretix_onbehalf"
+            and url.url_name.startswith("settlement"),
         }
     ]

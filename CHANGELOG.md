@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Settlements with the organizer of the event: ticket money less commission
+  with VAT, PDF document with consecutive number, reversal, REST API.
+
 ## 0.1.0 (unreleased)
 
 - Organizers of events with address, tax data, VAT status, tax notice and

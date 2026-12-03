@@ -1,5 +1,8 @@
+from django.core.serializers.json import DjangoJSONEncoder
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils.crypto import get_random_string
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from django_scopes import ScopedManager
 from i18nfield.fields import I18nTextField
@@ -72,6 +75,19 @@ class Principal(LoggedModel):
         help_text=_("Inactive entries can not be selected for events any more."),
     )
 
+    commission_percent = models.DecimalField(
+        null=True,
+        blank=True,
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name=_("Commission (%)"),
+        help_text=_(
+            "Your share of the ticket price, VAT on the commission included. Can be "
+            "changed for each settlement."
+        ),
+    )
+
     objects = ScopedManager(organizer="organizer")
 
     class Meta:
@@ -101,4 +117,74 @@ class Principal(LoggedModel):
     def is_in_use(self):
         from .settings import events_using_principal
 
-        return events_using_principal(self).exists()
+        return events_using_principal(self).exists() or self.settlements.exists()
+
+
+def settlement_filename(instance, filename):
+    return "onbehalf_settlements/{}/{}-{}.pdf".format(
+        instance.organizer.slug, instance.sequence, get_random_string(16)
+    )
+
+
+class Settlement(LoggedModel):
+    """
+    A statement to the principal: ticket money collected on their behalf, less
+    our commission.  ``data`` is frozen, issued documents are never changed.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    organizer = models.ForeignKey(
+        "pretixbase.Organizer", related_name="onbehalf_settlements", on_delete=models.PROTECT
+    )
+    event = models.ForeignKey(
+        "pretixbase.Event", related_name="onbehalf_settlements", on_delete=models.PROTECT
+    )
+    principal = models.ForeignKey(
+        Principal, related_name="settlements", on_delete=models.PROTECT
+    )
+    reverses = models.OneToOneField(
+        "self", null=True, blank=True, related_name="reversed_by", on_delete=models.PROTECT
+    )
+    sequence = models.PositiveIntegerField()
+    number = models.CharField(max_length=100)
+    created = models.DateTimeField(auto_now_add=True)
+    revenue = models.DecimalField(max_digits=13, decimal_places=2)
+    commission_gross = models.DecimalField(max_digits=13, decimal_places=2)
+    commission_tax = models.DecimalField(max_digits=13, decimal_places=2)
+    payout = models.DecimalField(max_digits=13, decimal_places=2)
+    data = models.JSONField(encoder=DjangoJSONEncoder)
+    file = models.FileField(upload_to=settlement_filename, max_length=255)
+
+    objects = ScopedManager(organizer="organizer")
+
+    class Meta:
+        ordering = ("-sequence",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("organizer", "sequence"),
+                name="pretix_onbehalf_settlement_unique_sequence",
+            ),
+            models.UniqueConstraint(
+                fields=("organizer", "number"),
+                name="pretix_onbehalf_settlement_unique_number",
+            ),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class SettlementPosition(models.Model):
+    """
+    What a settlement accounted for per order position.  A later settlement
+    contains the difference to the sum of these amounts.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    settlement = models.ForeignKey(
+        Settlement, related_name="positions", on_delete=models.CASCADE
+    )
+    position = models.ForeignKey(
+        "pretixbase.OrderPosition", related_name="+", on_delete=models.PROTECT
+    )
+    amount = models.DecimalField(max_digits=13, decimal_places=2)
