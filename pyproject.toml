@@ -8,7 +8,9 @@ keywords = ["pretix", "agency", "vat", "small business"]
 authors = [
     {name = "Musik Schlaile"},
 ]
-dependencies = []
+dependencies = [
+    "drafthorse>=2025.1",
+]
 
 [project.entry-points."pretix.plugin"]
 pretix_onbehalf = "pretix_onbehalf:PretixPluginMeta"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-onbehalf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:58+0100\n"
+"POT-Creation-Date: 2026-12-03 22:29+0100\n"
 "PO-Revision-Date: 2026-11-28 16:10+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -83,6 +83,18 @@ msgstr ""
 "{name} berechnet Umsatzsteuer, folgende Produkte werden aber ohne "
 "Umsatzsteuer verkauft: {items}."
 
+#: einvoice.py:90
+#, python-brace-format
+msgid ""
+"Ticket money collected in your name: {revenue} {currency}. The commission "
+"has been settled against it."
+msgstr "In Ihrem Namen eingenommene Ticketgelder: {revenue} {currency}. Die Provision ist damit verrechnet."
+
+#: einvoice.py:101
+#, fuzzy, python-brace-format
+msgid "Commission for selling tickets: {event}"
+msgstr "Provision für den Ticketverkauf: {event}"
+
 #: forms.py:43
 msgid "This external ID is already in use."
 msgstr "Diese externe ID wird bereits verwendet."
@@ -126,7 +138,8 @@ msgstr "Provision (%)"
 
 #: forms.py:99
 msgid "Your share of the ticket price, VAT on the commission included."
-msgstr "Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die Provision."
+msgstr ""
+"Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die Provision."
 
 #: forms.py:102
 msgid "Other ticket sales"
@@ -134,9 +147,11 @@ msgstr "Weitere Ticketverkäufe"
 
 #: forms.py:105
 msgid "Tickets you sold for this event outside of pretix, e.g. at the till."
-msgstr "Tickets für diese Veranstaltung, die Sie außerhalb von pretix verkauft haben, z. B. an der Kasse."
+msgstr ""
+"Tickets für diese Veranstaltung, die Sie außerhalb von pretix verkauft "
+"haben, z. B. an der Kasse."
 
-#: forms.py:108 forms.py:117 pdf.py:120
+#: forms.py:108 forms.py:117 pdf.py:122
 msgid "Amount"
 msgstr "Betrag"
 
@@ -147,7 +162,8 @@ msgstr "Bereits an den Vertragspartner gezahlt"
 #: forms.py:114
 msgid ""
 "E.g. advance payments, or money collected by the organizer of the event."
-msgstr "Z. B. Vorschüsse oder Geld, das der Vertragspartner selbst eingenommen hat."
+msgstr ""
+"Z. B. Vorschüsse oder Geld, das der Vertragspartner selbst eingenommen hat."
 
 #: forms.py:125
 msgid "Enter both a description and an amount, or neither."
@@ -270,159 +286,167 @@ msgstr ""
 msgid ""
 "Your share of the ticket price, VAT on the commission included. Can be "
 "changed for each settlement."
-msgstr "Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die Provision. Lässt sich bei jeder Abrechnung ändern."
+msgstr ""
+"Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die "
+"Provision. Lässt sich bei jeder Abrechnung ändern."
 
-#: pdf.py:66 snapshot.py:85
+#: pdf.py:68 snapshot.py:85
 #, python-brace-format
 msgid "VAT ID: {vat_id}"
 msgstr "USt-IdNr.: {vat_id}"
 
-#: pdf.py:68 snapshot.py:87
+#: pdf.py:70 snapshot.py:87
 #, python-brace-format
 msgid "Tax ID: {tax_id}"
 msgstr "Steuernummer: {tax_id}"
 
-#: pdf.py:78
+#: pdf.py:80
 #, python-brace-format
 msgid "Number: {number}"
 msgstr "Nummer: {number}"
 
-#: pdf.py:79
+#: pdf.py:81
 #, python-brace-format
 msgid "Date: {date}"
 msgstr "Datum: {date}"
 
-#: pdf.py:82
+#: pdf.py:84
 #, python-brace-format
 msgid "Your number: {number}"
 msgstr "Ihre Nummer: {number}"
 
-#: pdf.py:95
+#: pdf.py:97
 msgid "Reversal of settlement"
 msgstr "Stornierung der Abrechnung"
 
-#: pdf.py:97
+#: pdf.py:99
 #, python-brace-format
 msgid "This document reverses settlement {number} of {date}."
 msgstr "Dieses Dokument storniert die Abrechnung {number} vom {date}."
 
-#: pdf.py:103
+#: pdf.py:105
 msgid "Settlement and commission invoice"
 msgstr "Abrechnung und Provisionsrechnung"
 
-#: pdf.py:109
+#: pdf.py:111
 #, python-brace-format
 msgid "Event: {event}"
 msgstr "Veranstaltung: {event}"
 
-#: pdf.py:110
+#: pdf.py:112
 #, python-brace-format
 msgid "Date of supply: {date}"
 msgstr "Leistungsdatum: {date}"
 
-#: pdf.py:112
+#: pdf.py:114
 msgid "Ticket money collected in your name and on your behalf"
 msgstr "In Ihrem Namen und auf Ihre Rechnung eingenommene Ticketgelder"
 
-#: pdf.py:117
+#: pdf.py:119
 msgid "Product"
 msgstr "Produkt"
 
-#: pdf.py:118
+#: pdf.py:120
 msgid "Quantity"
 msgstr "Anzahl"
 
-#: pdf.py:119
+#: pdf.py:121
 msgid "Your VAT rate"
 msgstr "Ihr USt-Satz"
 
-#: pdf.py:136
+#: pdf.py:138
 msgid "Total"
 msgstr "Summe"
 
-#: pdf.py:143
+#: pdf.py:145
 msgid "Our commission for selling the tickets"
 msgstr "Unsere Provision für den Ticketverkauf"
 
-#: pdf.py:150
-#, python-brace-format
+#: pdf.py:152
+#, python-format, python-brace-format
 msgid "{percent} % of the ticket money, net amount"
 msgstr "{percent} % der Ticketgelder, Nettobetrag"
 
-#: pdf.py:156
+#: pdf.py:158
 #, python-brace-format
 msgid "plus {rate} % VAT"
 msgstr "zzgl. {rate} % USt"
 
-#: pdf.py:162 templates/pretix_onbehalf/settlements.html:59
+#: pdf.py:164 templates/pretix_onbehalf/settlements.html:59
 msgid "Commission including VAT"
 msgstr "Provision einschließlich USt"
 
-#: pdf.py:173 templates/pretix_onbehalf/settlements.html:13
+#: pdf.py:175 templates/pretix_onbehalf/settlements.html:13
 #: templates/pretix_onbehalf/settlements.html:58
 msgid "Ticket money"
 msgstr "Ticketgelder"
 
-#: pdf.py:175
+#: pdf.py:177
 msgid "less commission"
 msgstr "abzüglich Provision"
 
-#: pdf.py:182
+#: pdf.py:184
 #, python-brace-format
 msgid "less {description}"
 msgstr "abzüglich {description}"
 
-#: pdf.py:189
+#: pdf.py:191
 msgid "Payable to you"
 msgstr "Auszahlung an Sie"
 
-#: pdf.py:189
+#: pdf.py:191
 msgid "Payable to us"
 msgstr "Zahlung an uns"
 
-#: settlement.py:54
+#: settlement.py:55
 msgid "This event is not organized by somebody else."
 msgstr "Diese Veranstaltung hat keinen anderen Vertragspartner."
 
-#: settlement.py:62
+#: settlement.py:63
 msgid ""
 "Enter your own name, address and tax ID or VAT ID in the invoice settings "
 "first."
-msgstr "Tragen Sie zuerst Ihren Namen, Ihre Anschrift und Ihre Steuernummer oder USt-IdNr. in den Rechnungseinstellungen ein."
+msgstr ""
+"Tragen Sie zuerst Ihren Namen, Ihre Anschrift und Ihre Steuernummer oder USt-"
+"IdNr. in den Rechnungseinstellungen ein."
 
-#: settlement.py:69
+#: settlement.py:70
 msgid ""
 "The organizer of the event is located in a different country. Settlements "
 "across borders are not supported."
-msgstr "Der Vertragspartner sitzt in einem anderen Land. Grenzüberschreitende Abrechnungen werden nicht unterstützt."
+msgstr ""
+"Der Vertragspartner sitzt in einem anderen Land. Grenzüberschreitende "
+"Abrechnungen werden nicht unterstützt."
 
-#: settlement.py:74
+#: settlement.py:75
 msgid "Enter the VAT rate on your commission first."
 msgstr "Tragen Sie zuerst den Umsatzsteuersatz auf Ihre Provision ein."
 
-#: settlement.py:124
+#: settlement.py:125
 #, python-brace-format
 msgid "The amount paid does not match the order total: {orders}"
 msgstr "Gezahlter Betrag und Bestellsumme stimmen nicht überein: {orders}"
 
-#: settlement.py:130
+#: settlement.py:131
 #, python-brace-format
 msgid "Fees of {amount} are your own revenue and not part of the settlement."
-msgstr "Gebühren von {amount} sind Ihr eigener Umsatz und nicht Teil der Abrechnung."
+msgstr ""
+"Gebühren von {amount} sind Ihr eigener Umsatz und nicht Teil der Abrechnung."
 
-#: settlement.py:135
+#: settlement.py:136
 msgid "The event is not over yet."
 msgstr "Die Veranstaltung ist noch nicht vorbei."
 
-#: settlement.py:250 templates/pretix_onbehalf/settlements.html:56
+#: settlement.py:258 templates/pretix_onbehalf/settlements.html:56
 msgid "There is nothing to settle."
 msgstr "Es gibt nichts abzurechnen."
 
-#: settlement.py:252
+#: settlement.py:260
 msgid "The figures have changed. Please check the preview again."
-msgstr "Die Zahlen haben sich geändert. Bitte prüfen Sie die Vorschau noch einmal."
+msgstr ""
+"Die Zahlen haben sich geändert. Bitte prüfen Sie die Vorschau noch einmal."
 
-#: settlement.py:270
+#: settlement.py:278
 msgid "This settlement can not be reversed."
 msgstr "Diese Abrechnung kann nicht storniert werden."
 

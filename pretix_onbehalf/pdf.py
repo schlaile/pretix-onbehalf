@@ -26,6 +26,8 @@ class SettlementRenderer(BaseReportlabInvoiceRenderer):
 
     def canvas_class(self, *args, **kwargs):
         kwargs["font_regular"] = self.font_regular
+        # PDF/A: no reference to the standard font, which is not embedded
+        kwargs["initialFontName"] = self.font_regular
         return NumberedCanvas(*args, **kwargs)
 
     def render(self, settlement):

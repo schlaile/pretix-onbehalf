@@ -15,6 +15,7 @@ from django.utils.timezone import now
 from django.utils.translation import gettext as _, override
 from pretix.base.models import Order, OrderPosition, Organizer
 
+from .einvoice import embed, has_invoice
 from .models import Settlement, SettlementPosition
 from .settings import get_principal
 from .snapshot import snapshot_for_order
@@ -178,6 +179,10 @@ def calculate(event, principal, percent, other=None, advance=None):
         "issuer": issuer_data(event),
         "principal": {
             "name": principal.name,
+            "street": principal.street,
+            "zipcode": principal.zipcode,
+            "city": principal.city,
+            "country": str(principal.country),
             "address_lines": principal.address_lines(),
             "tax_id": principal.tax_id,
             "vat_id": principal.vat_id,
@@ -224,7 +229,10 @@ def _issue(event, principal, data, positions, reverses=None):
         for pos, amount in positions
     )
     with override(event.settings.locale):
-        settlement.file.save("settlement.pdf", ContentFile(SettlementRenderer(event).render(settlement)))
+        pdf = SettlementRenderer(event).render(settlement)
+        if has_invoice(data):
+            pdf = embed(pdf, settlement.number, data, event.settings.locale)
+        settlement.file.save("settlement.pdf", ContentFile(pdf))
     return settlement
 
 
