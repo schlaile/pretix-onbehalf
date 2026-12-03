@@ -14,6 +14,7 @@ SELF = "self"
 settings_hierarkey.add_default(SETTING_KEY, "", str)
 settings_hierarkey.add_default("onbehalf_require_for_zero_tax", "True", bool)
 settings_hierarkey.add_default("onbehalf_commission_tax_rate", "", str)
+settings_hierarkey.add_default("onbehalf_commission_account", "", str)
 settings_hierarkey.add_default("onbehalf_settlement_prefix", "S-", str)
 
 

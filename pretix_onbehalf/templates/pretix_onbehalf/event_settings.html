@@ -33,6 +33,10 @@
         {% csrf_token %}
         {% bootstrap_form_errors form %}
         {% bootstrap_field form.principal layout="horizontal" %}
+        {% if form.onbehalf_commission_account %}
+            {% bootstrap_field form.onbehalf_commission_account layout="horizontal" %}
+            {% bootstrap_field form.onbehalf_commission_tax_rate layout="horizontal" %}
+        {% endif %}
         {% if not locked %}
             <div class="form-group submit-group">
                 <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>

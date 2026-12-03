@@ -71,7 +71,7 @@ def preconditions(event):
                 "Settlements across borders are not supported."
             )
         )
-    if to_decimal(event.organizer.settings.get("onbehalf_commission_tax_rate") or "") is None:
+    if to_decimal(event.settings.get("onbehalf_commission_tax_rate") or "") is None:
         errors.append(_("Enter the VAT rate on your commission first."))
     return principal, errors
 
@@ -164,7 +164,7 @@ def calculate(event, principal, percent, other=None, advance=None):
     if other:
         lines.append({"name": other[0], "tax_rate": None, "count": 0, "amount": str(other[1])})
     revenue = sum((Decimal(line["amount"]) for line in lines), ZERO)
-    rate = to_decimal(event.organizer.settings.get("onbehalf_commission_tax_rate") or "") or ZERO
+    rate = to_decimal(event.settings.get("onbehalf_commission_tax_rate") or "") or ZERO
     gross = (revenue * percent / 100).quantize(CENT, ROUND_HALF_UP)
     net = (gross / (1 + rate / 100)).quantize(CENT, ROUND_HALF_UP)
     advance_amount = advance[1] if advance else ZERO
@@ -193,6 +193,7 @@ def calculate(event, principal, percent, other=None, advance=None):
         "revenue": str(revenue),
         "commission_percent": str(percent),
         "commission_tax_rate": str(rate),
+        "commission_account": event.settings.get("onbehalf_commission_account", as_type=str) or "",
         "commission_net": str(net),
         "commission_tax": str(gross - net),
         "commission_gross": str(gross),
@@ -243,7 +244,9 @@ def _lock(event):
 
 def fingerprint(data):
     """Changes whenever the figures do, so that only what was previewed is issued."""
-    return "|".join((data["revenue"], data["commission_gross"], data["payout"]))
+    return "|".join(
+        data[k] for k in ("revenue", "commission_gross", "commission_tax", "payout")
+    )
 
 
 @transaction.atomic

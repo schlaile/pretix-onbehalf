@@ -17,6 +17,7 @@ from pretix.helpers.compat import CompatDeleteView
 
 from .checks import event_issues
 from .forms import (
+    COMMISSION_KEYS,
     EventPrincipalForm,
     OrganizerOnBehalfSettingsForm,
     PrincipalForm,
@@ -183,12 +184,17 @@ class EventPrincipalView(EventSettingsViewMixin, EventPermissionRequiredMixin, F
         return self.has_orders() and not self.may_change_after_sales()
 
     def get_initial(self):
-        return {"principal": get_selection(self.request.event)}
+        # Only what the event overrides, not what it inherits
+        own = self.request.event.settings._cache()
+        rv = {k: own[k] for k in COMMISSION_KEYS if own.get(k)}
+        rv["principal"] = get_selection(self.request.event)
+        return rv
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["event"] = self.request.event
         kwargs["locked"] = self.is_locked()
+        kwargs["may_change_commission"] = self.may_change_after_sales()
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -229,6 +235,19 @@ class EventPrincipalView(EventSettingsViewMixin, EventPermissionRequiredMixin, F
                 "pretix_onbehalf.event.principal",
                 user=self.request.user,
                 data={"old": old, "new": new, "after_sales": self.has_orders()},
+            )
+        changed = [k for k in COMMISSION_KEYS if k in form.changed_data]
+        for key in changed:
+            value = form.cleaned_data[key]
+            if value in (None, ""):
+                event.settings.delete(key)
+            else:
+                event.settings.set(key, str(value))
+        if changed:
+            event.log_action(
+                "pretix_onbehalf.event.commission",
+                user=self.request.user,
+                data={k: str(form.cleaned_data[k] or "") for k in changed},
             )
         messages.success(self.request, _("Your changes have been saved."))
         return redirect(self.get_success_url())

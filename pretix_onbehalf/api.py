@@ -126,6 +126,9 @@ class SettlementSerializer(serializers.ModelSerializer):
     commission_tax_rate = serializers.CharField(
         source="data.commission_tax_rate", read_only=True
     )
+    commission_account = serializers.CharField(
+        source="data.commission_account", read_only=True
+    )
     positions = SettlementPositionSerializer(many=True, read_only=True)
 
     class Meta:
@@ -146,6 +149,7 @@ class SettlementSerializer(serializers.ModelSerializer):
             "commission_tax_rate",
             "commission_tax",
             "commission_gross",
+            "commission_account",
             "payout",
             "positions",
             "data",

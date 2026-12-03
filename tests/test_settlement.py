@@ -179,7 +179,7 @@ def test_reversal(ready, ticket):
 def test_preview_changed_meanwhile(ready, ticket):
     make_order(ready, ticket, "AAAAA", [D("100.00")])
     with pytest.raises(SettlementError):
-        settle(ready, expected="0.00|0.00|0.00")
+        settle(ready, expected="0.00|0.00|0.00|0.00")
     assert not Settlement.objects.exists()
 
 
@@ -320,3 +320,56 @@ def test_no_e_invoice_without_commission(ready, ticket):
     s = create_settlement(ready, D("0"))
     with s.file.open("rb") as f:
         assert not PdfReader(BytesIO(f.read())).attachments
+
+
+EVENT_URL = "/control/event/shop/workshop/onbehalf/"
+
+
+@pytest.mark.django_db
+def test_commission_settings_per_event(
+    ready, ticket, admin_team, user, client, small_business, api_client
+):
+    with scopes_disabled():
+        ready.organizer.settings.onbehalf_commission_account = "8140"
+        make_order(ready, ticket, "AAAAA", [D("100.00")])
+        first = settle(ready)
+        assert first.data["commission_account"] == "8140"
+        reverse_settlement(first)
+    client.login(email=user.email, password="staff")
+    post = {
+        "principal": str(small_business.pk),
+        "onbehalf_commission_account": "8548",
+        "onbehalf_commission_tax_rate": "7.00",
+    }
+    assert b'placeholder="8140"' in client.get(EVENT_URL).content
+    assert client.post(EVENT_URL, post).status_code == 302
+    assert b'value="8548"' in client.get(EVENT_URL).content
+    with scopes_disabled():
+        ready = type(ready).objects.get(pk=ready.pk)
+        s = settle(ready)
+        # issued ones stay, and so does their reversal
+        assert (s.data["commission_account"], s.commission_tax) == ("8548", D("2.16"))
+        assert [
+            x.data["commission_account"] for x in Settlement.objects.order_by("sequence")
+        ] == ["8140", "8140", "8548"]
+    rows = api_client.get("/api/v1/organizers/shop/onbehalf_settlements/").data["results"]
+    assert rows[2]["commission_account"] == "8548"
+    post["onbehalf_commission_account"] = post["onbehalf_commission_tax_rate"] = ""
+    client.post(EVENT_URL, post)
+    with scopes_disabled():
+        ready = type(ready).objects.get(pk=ready.pk)
+        assert ready.settings.get("onbehalf_commission_account") == "8140"
+        assert ready.settings.get("onbehalf_commission_tax_rate") == "19"
+
+
+@pytest.mark.django_db
+def test_event_staff_can_not_change_commission_settings(ready, event_team, user, client, small_business):
+    client.login(email=user.email, password="staff")
+    assert b"onbehalf_commission_account" not in client.get(EVENT_URL).content
+    client.post(
+        EVENT_URL,
+        {"principal": str(small_business.pk), "onbehalf_commission_account": "1"},
+    )
+    with scopes_disabled():
+        ready = type(ready).objects.get(pk=ready.pk)
+        assert not ready.settings.get("onbehalf_commission_account")

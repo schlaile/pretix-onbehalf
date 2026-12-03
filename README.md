@@ -48,7 +48,8 @@ can see that the contract is concluded with the artist and not with the shop.
   reversed. Cancellations and orders after a settlement are part of the next
   one. The PDF contains the commission as e-invoice (ZUGFeRD / Factur-X,
   profile EN 16931). Sales outside of pretix and advance payments can be added. Requires the
-  invoice address and the VAT rate on the commission in the settings.
+  invoice address and the VAT rate on the commission in the settings. VAT rate
+  and revenue account of the commission can be set per event.
 - **REST API**
   - `/api/v1/organizers/{organizer}/onbehalf_settlements/`: list issued
     settlements in order of issue, with all amounts and the order positions they

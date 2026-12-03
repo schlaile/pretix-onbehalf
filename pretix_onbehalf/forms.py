@@ -54,7 +54,26 @@ class PrincipalForm(I18nModelForm):
         return data
 
 
+COMMISSION_KEYS = ("onbehalf_commission_account", "onbehalf_commission_tax_rate")
+
+
 class EventPrincipalForm(forms.Form):
+    onbehalf_commission_account = forms.CharField(
+        label=_("Account for your commission"),
+        required=False,
+        max_length=50,
+        help_text=_("Leave empty to use the value of the organizer account."),
+    )
+    onbehalf_commission_tax_rate = forms.DecimalField(
+        label=_("VAT rate on your commission (%)"),
+        required=False,
+        min_value=0,
+        max_value=100,
+        max_digits=5,
+        decimal_places=2,
+        help_text=_("Leave empty to use the value of the organizer account."),
+    )
+
     principal = forms.ChoiceField(
         label=_("Organizer of the event"),
         required=True,
@@ -68,7 +87,15 @@ class EventPrincipalForm(forms.Form):
     def __init__(self, *args, **kwargs):
         self.event = kwargs.pop("event")
         self.locked = kwargs.pop("locked")
+        may_change_commission = kwargs.pop("may_change_commission")
         super().__init__(*args, **kwargs)
+        for key in COMMISSION_KEYS:
+            if not may_change_commission:
+                del self.fields[key]
+                continue
+            self.fields[key].widget.attrs["placeholder"] = (
+                self.event.organizer.settings.get(key) or ""
+            )
         choices = [
             ("", "---------"),
             (
@@ -142,7 +169,16 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
         required=False,
         min_value=0,
         max_value=100,
-        help_text=_("Required for settlements."),
+        help_text=_("Required for settlements. Can be changed per event."),
+    )
+    onbehalf_commission_account = forms.CharField(
+        label=_("Account for your commission"),
+        required=False,
+        max_length=50,
+        help_text=_(
+            "Number of the revenue account in your accounting system. It is passed on "
+            "through the API and not printed. Can be changed per event."
+        ),
     )
     onbehalf_settlement_prefix = forms.CharField(
         label=_("Prefix of settlement numbers"), required=False, max_length=30
