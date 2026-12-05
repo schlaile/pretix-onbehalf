@@ -5,6 +5,10 @@
 - Settlements with the organizer of the event: ticket money less commission
   with VAT, PDF document with consecutive number and embedded e-invoice
   (ZUGFeRD / Factur-X), reversal, REST API.
+- Transition mode, on by default: enabling the plugin does not stop sales,
+  upcoming events with problems are listed on the settings page, settlements
+  wait for the end of the transition.
+- No statement and no order snapshot for events without a selection.
 
 ## 0.1.0 (unreleased)
 

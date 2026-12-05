@@ -1,5 +1,5 @@
 from django import forms
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, ngettext_lazy
 from pretix.base.forms import I18nModelForm, SettingsForm
 
 from .models import Principal
@@ -155,6 +155,16 @@ class SettlementForm(forms.Form):
 
 
 class OrganizerOnBehalfSettingsForm(SettingsForm):
+    onbehalf_transition = forms.BooleanField(
+        label=_("Transition mode"),
+        help_text=_(
+            "While this is checked, events are sold even if their organizer has not been "
+            "selected yet or does not match the tax rules, and settlements can not be "
+            "issued. Use it to enter the organizers of running events. It can only be "
+            "unchecked once no upcoming event has a problem."
+        ),
+        required=False,
+    )
     onbehalf_require_for_zero_tax = forms.BooleanField(
         label=_("Events of this organizer account must not sell products without VAT"),
         help_text=_(
@@ -183,3 +193,22 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
     onbehalf_settlement_prefix = forms.CharField(
         label=_("Prefix of settlement numbers"), required=False, max_length=30
     )
+
+    def clean_onbehalf_transition(self):
+        from .checks import blocking_events
+
+        value = self.cleaned_data.get("onbehalf_transition")
+        if not value:
+            count = len(blocking_events(self.obj))
+            if count:
+                raise forms.ValidationError(
+                    ngettext_lazy(
+                        "The transition can not be finished: %(count)d upcoming event "
+                        "still has a problem.",
+                        "The transition can not be finished: %(count)d upcoming events "
+                        "still have a problem.",
+                        count,
+                    )
+                    % {"count": count}
+                )
+        return value

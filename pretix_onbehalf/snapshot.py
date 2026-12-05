@@ -15,8 +15,12 @@ META_KEY = "onbehalf"
 
 def build_snapshot(event, locale=None):
     state, principal = get_principal(event)
+    if state == "self":
+        return {"self": True, "name": str(event.organizer.name)}
     if state != "principal":
-        return {"self": state == "self", "name": str(event.organizer.name)}
+        # Nothing selected yet (transition mode): no statement, and orders do
+        # not keep a snapshot, so that they follow the later selection.
+        return None
     with override(locale or event.settings.locale):
         notice = str(principal.tax_notice or "")
     return {
@@ -49,13 +53,24 @@ def store_snapshot(order):
     meta = order_meta(order)
     if META_KEY in meta:
         return
-    meta[META_KEY] = build_snapshot(order.event, order.locale)
+    snapshot = build_snapshot(order.event, order.locale)
+    if snapshot is None:
+        return
+    meta[META_KEY] = snapshot
     order.meta_info = json.dumps(meta)
     order.save(update_fields=["meta_info"])
     order.__dict__.pop("meta_info_data", None)
 
 
+def has_snapshot(order):
+    return META_KEY in order_meta(order)
+
+
 def snapshot_for_order(order):
+    """
+    The organizer of the event for this order. Orders placed before anything
+    was selected follow the current selection. ``None`` if there is none.
+    """
     meta = order_meta(order)
     if META_KEY in meta:
         return meta[META_KEY]

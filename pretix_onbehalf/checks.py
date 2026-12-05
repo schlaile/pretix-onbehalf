@@ -7,6 +7,10 @@ misconfigured events and to warn on the event dashboard.
 """
 from decimal import Decimal
 
+from django.db.models import Q
+from django.db.models.functions import Coalesce
+from django.utils.timezone import now
+
 from django.utils.translation import gettext as _
 
 from .models import Principal
@@ -116,3 +120,30 @@ def event_issues(event):
             ).format(name=principal.name, items=_item_list(zero_rated))
         )
     return issues
+
+
+def upcoming_events(organizer):
+    """Events of the organizer account that are not over yet."""
+    n = now()
+    return (
+        organizer.events.annotate(end=Coalesce("date_to", "date_from"))
+        .filter(
+            Q(has_subevents=False, end__gte=n)
+            | Q(has_subevents=True, subevents__active=True, subevents__date_from__gte=n)
+        )
+        .distinct()
+        .order_by("date_from", "pk")
+    )
+
+
+def blocking_events(organizer):
+    """
+    Returns ``[(event, issues)]`` for all upcoming events that could not be
+    sold without transition mode.
+    """
+    rv = []
+    for event in upcoming_events(organizer):
+        issues = event_issues(event)
+        if issues:
+            rv.append((event, issues))
+    return rv

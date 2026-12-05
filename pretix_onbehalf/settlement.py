@@ -12,13 +12,13 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Max, Sum
 from django.utils.timezone import now
-from django.utils.translation import gettext as _, override
+from django.utils.translation import gettext as _, gettext_lazy, override
 from pretix.base.models import Order, OrderPosition, Organizer
 
 from .einvoice import embed, has_invoice
 from .models import Settlement, SettlementPosition
-from .settings import get_principal
-from .snapshot import snapshot_for_order
+from .settings import get_principal, in_transition
+from .snapshot import has_snapshot, snapshot_for_order
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -26,6 +26,11 @@ CENT = Decimal("0.01")
 
 class SettlementError(Exception):
     pass
+
+
+TRANSITION_ERROR = gettext_lazy(
+    "Settlements can only be issued once the transition mode has been finished."
+)
 
 
 def to_decimal(value):
@@ -92,6 +97,7 @@ def open_positions(event, principal):
     rows = []
     snapshots = {}
     unbalanced = set()
+    without_snapshot = set()
     fees = ZERO
     qs = (
         OrderPosition.all.filter(order__event=event, order__testmode=False)
@@ -102,9 +108,11 @@ def open_positions(event, principal):
         order = pos.order
         if order.pk not in snapshots:
             order.event = event
-            snap = snapshot_for_order(order)
+            snap = snapshot_for_order(order) or {}
             snapshots[order.pk] = not snap.get("self", True) and snap.get("id") == principal.pk
             if snapshots[order.pk] and order.status == Order.STATUS_PAID:
+                if not has_snapshot(order):
+                    without_snapshot.add(order.code)
                 fees += order.fees.aggregate(s=Sum("value"))["s"] or ZERO
                 if order.pending_sum != ZERO:
                     unbalanced.add(order.code)
@@ -125,6 +133,14 @@ def open_positions(event, principal):
             _("The amount paid does not match the order total: {orders}").format(
                 orders=", ".join(sorted(unbalanced))
             )
+        )
+    if without_snapshot:
+        warnings.append(
+            _(
+                "{count} orders were placed before the organizer of the event was "
+                "selected, so their customers were not told on whose behalf tickets "
+                "were sold. They are included: {orders}"
+            ).format(count=len(without_snapshot), orders=", ".join(sorted(without_snapshot)))
         )
     if fees:
         warnings.append(
@@ -252,6 +268,8 @@ def fingerprint(data):
 @transaction.atomic
 def create_settlement(event, percent, other=None, advance=None, expected=None, user=None):
     _lock(event)
+    if in_transition(event.organizer):
+        raise SettlementError(TRANSITION_ERROR)
     principal, errors = preconditions(event)
     if errors:
         raise SettlementError(" ".join(errors))

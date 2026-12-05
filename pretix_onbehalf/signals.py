@@ -32,7 +32,7 @@ from pretix.presale.signals import (
 from rest_framework import serializers
 
 from .checks import event_issues
-from .settings import SELF, SETTING_KEY, get_selection
+from .settings import SELF, SETTING_KEY, get_selection, in_transition
 from .snapshot import (
     META_KEY,
     build_snapshot,
@@ -53,6 +53,8 @@ CUSTOMER_ERROR = gettext_lazy(
 
 @receiver(event_live_issues, dispatch_uid="onbehalf_live_issues")
 def live_issues(sender, **kwargs):
+    if in_transition(sender.organizer):
+        return None
     issues = event_issues(sender)
     if not issues:
         return None
@@ -67,13 +69,13 @@ def live_issues(sender, **kwargs):
 
 @receiver(validate_cart, dispatch_uid="onbehalf_validate_cart")
 def check_cart(sender, positions, **kwargs):
-    if event_issues(sender):
+    if not in_transition(sender.organizer) and event_issues(sender):
         raise CartError(str(CUSTOMER_ERROR))
 
 
 @receiver(validate_order, dispatch_uid="onbehalf_validate_order")
 def check_order(sender, **kwargs):
-    if event_issues(sender):
+    if not in_transition(sender.organizer) and event_issues(sender):
         raise OrderError(str(CUSTOMER_ERROR))
 
 
@@ -82,9 +84,20 @@ def dashboard_warning(sender, request=None, **kwargs):
     issues = event_issues(sender)
     if not issues:
         return ""
+    transition = in_transition(sender.organizer)
     return format_html(
-        '<div class="alert alert-danger"><strong>{}</strong><ul>{}</ul></div>',
+        '<div class="alert alert-{}"><strong>{}</strong>{}<ul>{}</ul></div>',
+        "warning" if transition else "danger",
         _("Organizer of the event"),
+        format_html(
+            "<br>{}",
+            _(
+                "Transition mode: tickets are still sold, but this needs to be fixed "
+                "before the transition can be finished."
+            ),
+        )
+        if transition
+        else "",
         format_html_join("", "<li>{}</li>", ((str(i),) for i in issues)),
     )
 

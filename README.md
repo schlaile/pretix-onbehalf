@@ -32,6 +32,13 @@ can see that the contract is concluded with the artist and not with the shop.
 
   Only active products with a price above zero are checked. Products without
   a tax rule count as zero-rated.
+- **Transition mode** (organizer account → Settings → Organizers of events),
+  on by default after installation: events are sold even if they have a
+  problem, the shop shows no statement for events without a selection, and
+  settlements can not be issued. The settings page lists all upcoming events
+  with problems. The transition can only be finished once that list is empty.
+  Orders placed before the organizer of their event was selected follow the
+  later selection; settlements list them in a warning.
 - **Customer facing statement** on the event front page, the checkout
   confirmation page and the order page, e.g. "Music Shop sells tickets for
   this event in the name and on behalf of the organizer of the event: Jane
@@ -73,10 +80,13 @@ organizer account, including events created later.
 1. Install the package into the pretix environment, e.g.
    `pip install pretix-onbehalf`, and run `python -m pretix migrate` and
    `python -m pretix rebuild`.
-2. Enable the plugin in the organizer account settings (Plugins).
-3. Enter the organizers of events and select the organizer in every event.
+2. Enable the plugin in the organizer account settings (Plugins). Sales go
+   on in transition mode.
+3. Enter the organizers of events and select the organizer in every event
+   until the list of upcoming events with problems is empty.
 4. Add `{onbehalf_statement}` to your email texts and the corresponding
    variable to your ticket layout.
+5. Finish the transition mode.
 
 Requires pretix 2026.1 or newer. Tested with pretix 2026.9.
 

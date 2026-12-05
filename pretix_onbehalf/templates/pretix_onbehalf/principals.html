@@ -12,6 +12,38 @@
             and events can only go live if their tax rules match the VAT status of the organizer.
         {% endblocktrans %}
     </p>
+    {% if transition %}
+        <div class="alert alert-warning">
+            <strong>{% trans "Transition mode" %}</strong><br>
+            {% blocktrans trimmed count count=blocking|length %}
+                Tickets are still sold for all events. {{ count }} upcoming event still has a problem and would
+                not be sold without transition mode. Settlements can not be issued yet.
+            {% plural %}
+                Tickets are still sold for all events. {{ count }} upcoming events still have a problem and would
+                not be sold without transition mode. Settlements can not be issued yet.
+            {% endblocktrans %}
+            {% if not blocking %}{% trans "You can finish the transition below." %}{% endif %}
+        </div>
+    {% endif %}
+    {% if blocking %}
+        <h2>{% trans "Upcoming events with problems" %}</h2>
+        {% if not transition %}
+            <div class="alert alert-danger">{% trans "These events can currently not be sold." %}</div>
+        {% endif %}
+        <table class="table table-condensed">
+            <thead><tr><th>{% trans "Event" %}</th><th>{% trans "Date" %}</th><th>{% trans "Problem" %}</th></tr></thead>
+            <tbody>
+            {% for event, issues in blocking %}
+                <tr>
+                    <td><a href="{% url "plugins:pretix_onbehalf:event.settings" organizer=request.organizer.slug event=event.slug %}">{{ event.name }}</a>
+                        {% if event.live %}<span class="label label-success">{% trans "Shop live" %}</span>{% endif %}</td>
+                    <td>{% if event.has_subevents %}{% trans "Event series" %}{% else %}{{ event.get_date_range_display }}{% endif %}</td>
+                    <td><ul class="list-unstyled">{% for i in issues %}<li>{{ i }}</li>{% endfor %}</ul></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
     <a href="{% url "plugins:pretix_onbehalf:principal.add" organizer=request.organizer.slug %}" class="btn btn-default">
         <span class="fa fa-plus"></span>
         {% trans "Add an organizer" %}
@@ -48,6 +80,7 @@
     <h2>{% trans "Settings" %}</h2>
     <form action="" method="post" class="form-horizontal">
         {% csrf_token %}
+        {% bootstrap_field settings_form.onbehalf_transition layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_require_for_zero_tax layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_commission_tax_rate layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_commission_account layout="horizontal" %}

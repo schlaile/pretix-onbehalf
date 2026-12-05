@@ -44,6 +44,12 @@
         <div class="alert alert-danger"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
     {% elif may_write %}
         <h2>{% trans "New settlement" %}</h2>
+        {% if transition %}
+            <div class="alert alert-info">{% blocktrans trimmed %}
+                Transition mode: you can preview settlements, but they can only be issued once the transition
+                mode has been finished in the settings of the organizer account.
+            {% endblocktrans %}</div>
+        {% endif %}
         {% for w in warnings %}<div class="alert alert-warning">{{ w }}</div>{% endfor %}
         <form method="post" class="form-horizontal">
             {% csrf_token %}
@@ -65,7 +71,7 @@
             {% endif %}
             <div class="form-group submit-group">
                 <button type="submit" name="action" value="preview" class="btn btn-default">{% trans "Preview" %}</button>
-                {% if data %}<button type="submit" name="action" value="create" class="btn btn-primary">{% trans "Issue settlement" %}</button>{% endif %}
+                {% if data and not transition %}<button type="submit" name="action" value="create" class="btn btn-primary">{% trans "Issue settlement" %}</button>{% endif %}
             </div>
         </form>
     {% endif %}

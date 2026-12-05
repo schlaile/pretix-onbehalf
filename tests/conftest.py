@@ -13,9 +13,10 @@ from pretix_onbehalf.models import Principal
 @pytest.fixture
 @scopes_disabled()
 def organizer(db):
-    return Organizer.objects.create(
-        name="Music Shop", slug="shop", plugins="pretix_onbehalf"
-    )
+    o = Organizer.objects.create(name="Music Shop", slug="shop", plugins="pretix_onbehalf")
+    # Most tests check the strict behaviour after the transition
+    o.settings.set("onbehalf_transition", False)
+    return o
 
 
 @pytest.fixture

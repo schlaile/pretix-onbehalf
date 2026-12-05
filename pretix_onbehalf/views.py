@@ -15,7 +15,7 @@ from pretix.control.views.event import EventSettingsViewMixin
 from pretix.control.views.organizer import OrganizerDetailViewMixin
 from pretix.helpers.compat import CompatDeleteView
 
-from .checks import event_issues
+from .checks import blocking_events, event_issues
 from .forms import (
     COMMISSION_KEYS,
     EventPrincipalForm,
@@ -24,7 +24,7 @@ from .forms import (
     SettlementForm,
 )
 from .models import Principal, Settlement
-from .settings import SETTING_KEY, events_using_principal, get_selection
+from .settings import SETTING_KEY, events_using_principal, get_selection, in_transition
 from .settlement import (
     SettlementError,
     calculate,
@@ -74,6 +74,8 @@ class PrincipalListView(PrincipalMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["settings_form"] = kwargs.get("settings_form") or self.get_settings_form()
+        ctx["transition"] = in_transition(self.request.organizer)
+        ctx["blocking"] = blocking_events(self.request.organizer)
         return ctx
 
     @transaction.atomic
@@ -90,6 +92,8 @@ class PrincipalListView(PrincipalMixin, ListView):
             messages.success(request, _("Your changes have been saved."))
         else:
             messages.error(request, _("Your changes could not be saved."))
+            self.object_list = self.get_queryset()
+            return self.render_to_response(self.get_context_data(settings_form=form))
         return redirect(self.get_success_url())
 
 
@@ -290,6 +294,7 @@ class SettlementView(EventPermissionRequiredMixin, FormView):
         event = self.request.event
         principal, ctx["errors"] = preconditions(event)
         ctx["may_write"] = self.may_write()
+        ctx["transition"] = in_transition(event.organizer)
         ctx["settlements"] = Settlement.objects.filter(event=event).select_related(
             "principal", "reverses", "reversed_by"
         )

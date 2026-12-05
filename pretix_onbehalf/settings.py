@@ -16,6 +16,13 @@ settings_hierarkey.add_default("onbehalf_require_for_zero_tax", "True", bool)
 settings_hierarkey.add_default("onbehalf_commission_tax_rate", "", str)
 settings_hierarkey.add_default("onbehalf_commission_account", "", str)
 settings_hierarkey.add_default("onbehalf_settlement_prefix", "S-", str)
+# New installations start in transition mode, so that enabling the plugin does
+# not stop sales of events that have not been configured yet.
+settings_hierarkey.add_default("onbehalf_transition", "True", bool)
+
+
+def in_transition(organizer):
+    return organizer.settings.get("onbehalf_transition", as_type=bool)
 
 
 def get_selection(event):

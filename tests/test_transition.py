@@ -1,0 +1,126 @@
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from django.test import Client
+from django.utils.timezone import now
+from django_scopes import scopes_disabled
+from pretix.base.models import Organizer
+
+from pretix_onbehalf.checks import blocking_events
+from pretix_onbehalf.settings import SELF, SETTING_KEY
+from pretix_onbehalf.settlement import SettlementError, create_settlement
+from pretix_onbehalf.signals import check_cart, check_order, live_issues, remember_principal
+from pretix_onbehalf.snapshot import META_KEY, order_meta, snapshot_for_order
+
+from .test_settlement import make_order, ready  # NOQA
+
+LIST_URL = "/control/organizer/shop/onbehalf/"
+
+
+def transition(organizer, value=True):
+    organizer.settings.set("onbehalf_transition", value)
+
+
+def login(user):
+    c = Client()
+    c.login(email=user.email, password="staff")
+    return c
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_new_installations_start_in_transition(db):
+    o = Organizer.objects.create(name="Other", slug="other", plugins="pretix_onbehalf")
+    assert o.settings.get("onbehalf_transition", as_type=bool)
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_unset_event_is_sold_in_transition(organizer, event, ticket, order):
+    transition(organizer)
+    assert live_issues(event) is None
+    check_cart(event, positions=[])
+    check_order(event)
+    assert [e for e, i in blocking_events(organizer)] == [event]
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_no_statement_and_no_snapshot_while_unset(organizer, event, ticket, order, small_business):
+    transition(organizer)
+    remember_principal(event, order=order)
+    order.refresh_from_db()
+    assert META_KEY not in order_meta(order)
+    assert snapshot_for_order(order) is None
+    # The later selection applies to the order
+    event.settings.set(SETTING_KEY, str(small_business.pk))
+    assert snapshot_for_order(order)["name"] == "Jane Artist"
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_self_is_still_remembered(organizer, event, ticket, order):
+    transition(organizer)
+    event.settings.set(SETTING_KEY, SELF)
+    remember_principal(event, order=order)
+    order.refresh_from_db()
+    assert order_meta(order)[META_KEY]["self"] is True
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_past_events_do_not_count(organizer, event, ticket):
+    event.date_from = now() - timedelta(days=3)
+    event.save()
+    assert blocking_events(organizer) == []
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_settlements_are_blocked_in_transition(ready, ticket):  # NOQA
+    transition(ready.organizer)
+    make_order(ready, ticket, "AAA01", [Decimal("25.00")])
+    with pytest.raises(SettlementError):
+        create_settlement(ready, Decimal("33"))
+    transition(ready.organizer, False)
+    assert create_settlement(ready, Decimal("33")).revenue == Decimal("25.00")
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_orders_placed_before_selection_are_flagged(ready, ticket, small_business):  # NOQA
+    from pretix_onbehalf.settlement import calculate
+
+    transition(ready.organizer)
+    ready.settings.delete(SETTING_KEY)
+    make_order(ready, ticket, "EARLY", [Decimal("25.00")])
+    ready.settings.set(SETTING_KEY, str(small_business.pk))
+    make_order(ready, ticket, "LATER", [Decimal("25.00")])
+    data, rows, warnings = calculate(ready, small_business, Decimal("33"))
+    assert data["revenue"] == "50.00"
+    assert any("EARLY" in str(w) and "LATER" not in str(w) for w in warnings)
+
+
+@pytest.mark.django_db
+def test_overview_and_finishing(organizer, event, ticket, admin_team, user, small_business):
+    with scopes_disabled():
+        transition(organizer)
+    c = login(user)
+    html = c.get(LIST_URL).content.decode()
+    assert "Transition mode" in html and "Workshop" in html
+    data = {
+        "onbehalf_require_for_zero_tax": "on",
+        "onbehalf_settlement_prefix": "S-",
+    }
+    html = c.post(LIST_URL, data).content.decode()
+    assert "can not be finished" in html
+    with scopes_disabled():
+        assert organizer.settings.get("onbehalf_transition", as_type=bool)
+        event.settings.set(SETTING_KEY, SELF)
+        ticket.tax_rule = event.tax_rules.create(name="VAT", rate=Decimal("19.00"))
+        ticket.save()
+    assert c.post(LIST_URL, data).status_code == 302
+    with scopes_disabled():
+        organizer.settings.flush()
+        assert not organizer.settings.get("onbehalf_transition", as_type=bool)
