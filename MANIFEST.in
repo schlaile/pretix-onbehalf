@@ -2,5 +2,6 @@ recursive-include pretix_onbehalf/static *
 recursive-include pretix_onbehalf/templates *
 recursive-include pretix_onbehalf/locale *
 include LICENSE
+include NOTICE
 include CHANGELOG.md
 global-exclude .DS_Store

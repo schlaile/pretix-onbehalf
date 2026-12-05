@@ -105,4 +105,4 @@ Update translations with `make localegen` and compile them with `make`.
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
