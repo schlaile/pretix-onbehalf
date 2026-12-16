@@ -419,3 +419,14 @@ def test_letterhead(ready, ticket):
     reader = PdfReader(BytesIO(s.file.read()))
     assert "factur-x.xml" in reader.attachments
     assert len(reader.pages) == 1
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_footer(ready, ticket):
+    ready.organizer.settings.invoice_footer_text = (
+        "Music Shop GmbH, managing director: Jane Doe\nLocal court Mannheim, HRB 12345"
+    )
+    make_order(ready, ticket, "AAAAA", [D("25.00")])
+    text = pdf_text(settle(ready))
+    assert "managing director: Jane Doe" in text and "HRB 12345" in text

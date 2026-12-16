@@ -13,6 +13,7 @@ from django.db import transaction
 from django.db.models import Max, Sum
 from django.utils.timezone import now
 from django.utils.translation import gettext as _, override
+from i18nfield.strings import LazyI18nString
 from pretix.base.models import Order, OrderPosition, Organizer
 
 from .einvoice import embed, has_invoice
@@ -38,6 +39,7 @@ def to_decimal(value):
 
 def issuer_data(event):
     s = event.settings
+    footer = s.get("invoice_footer_text", as_type=LazyI18nString)
     return {
         "name": s.get("invoice_address_from_name") or "",
         "street": s.get("invoice_address_from") or "",
@@ -46,6 +48,9 @@ def issuer_data(event):
         "country": str(s.get("invoice_address_from_country") or ""),
         "tax_id": s.get("invoice_address_from_tax_id") or "",
         "vat_id": s.get("invoice_address_from_vat_id") or "",
+        # e.g. managing directors and commercial register, required on business
+        # letters of companies in some countries
+        "footer": footer.localize(s.locale).strip() if footer else "",
     }
 
 

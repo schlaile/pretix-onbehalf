@@ -170,6 +170,7 @@ ISSUER_FIELDS = [
     "invoice_address_from_country",
     "invoice_address_from_tax_id",
     "invoice_address_from_vat_id",
+    "invoice_footer_text",
 ]
 
 

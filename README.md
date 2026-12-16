@@ -33,7 +33,8 @@ can see that the contract is concluded with the artist and not with the shop.
   Only active products with a price above zero are checked. Products without
   a tax rule count as zero-rated.
 - **Your invoice address on organizer level**: pretix offers the invoice
-  issuer (name, address, tax number, VAT ID) only per event. The plugin's
+  issuer (name, address, tax number, VAT ID) and the invoice footer only per
+  event. The plugin's
   settings page sets it for the organizer account, as default for all events,
   including those the account organizes itself; events can still override it.
 - **Letterhead**: a PDF (A4, fonts embedded) uploaded on the settings page

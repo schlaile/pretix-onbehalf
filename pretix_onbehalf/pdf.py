@@ -12,7 +12,10 @@ from pretix.base.templatetags.money import money_filter
 from pypdf import PdfReader, PdfWriter, Transformation
 from reportlab.lib import colors
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Frame, Paragraph, Spacer, Table, TableStyle
+
+
+FOOTER_LINE = 3 * mm
 
 
 def _date(value):
@@ -95,8 +98,37 @@ class SettlementRenderer(BaseReportlabInvoiceRenderer):
             pdf = _underlay(pdf, self.letterhead)
         return pdf
 
+    def _footer_lines(self):
+        # settlements issued before the footer existed have none
+        return [line.strip() for line in self.data["issuer"].get("footer", "").splitlines()]
+
+    def _on_other_page(self, canvas, doc):
+        lines = self._footer_lines()
+        if not lines:
+            return
+        canvas.saveState()
+        canvas.setFont(self.font_regular, 7)
+        for i, line in enumerate(reversed(lines)):
+            canvas.drawCentredString(
+                self.pagesize[0] / 2, self.bottom_margin + i * FOOTER_LINE, self._normalize(line)
+            )
+        canvas.restoreState()
+
+    _on_first_page = _on_other_page
+
     def _get_first_page_frames(self, doc):
         return self._get_other_page_frames(doc)
+
+    def _get_other_page_frames(self, doc):
+        lines = self._footer_lines()
+        return [
+            Frame(
+                doc.leftMargin, doc.bottomMargin, doc.width, doc.height,
+                leftPadding=0, rightPadding=0, topPadding=0,
+                bottomPadding=(len(lines) * FOOTER_LINE + 4 * mm) if lines else 0,
+                id="normal",
+            )
+        ]
 
     def _p(self, text, style="Normal"):
         text = escape(self._normalize(str(text))).replace("\n", "<br/>")
