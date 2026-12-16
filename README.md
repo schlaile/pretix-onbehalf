@@ -32,6 +32,10 @@ can see that the contract is concluded with the artist and not with the shop.
 
   Only active products with a price above zero are checked. Products without
   a tax rule count as zero-rated.
+- **Your invoice address on organizer level**: pretix offers the invoice
+  issuer (name, address, tax number, VAT ID) only per event. The plugin's
+  settings page sets it for the organizer account, as default for all events,
+  including those the account organizes itself; events can still override it.
 - **Transition mode** (organizer account → Settings → Organizers of events),
   on by default after installation: events are sold even if they have a
   problem, the shop shows no statement for events without a selection, and
@@ -54,7 +58,7 @@ can see that the contract is concluded with the artist and not with the shop.
   with a consecutive number. Issued settlements are never changed, but can be
   reversed. Cancellations and orders after a settlement are part of the next
   one. The PDF contains the commission as e-invoice (ZUGFeRD / Factur-X,
-  profile EN 16931). Sales outside of pretix and advance payments can be added. Requires the
+  profile EN 16931). Sales outside of pretix and advance payments can be added. Requires your
   invoice address and the VAT rate on the commission in the settings. VAT rate
   and revenue account of the commission can be set per event.
 - **REST API**

@@ -157,7 +157,23 @@ class SettlementForm(forms.Form):
         return data
 
 
+# pretix' own invoice issuer settings.  pretix only offers them per event;
+# set on the organizer account they are the default for all of its events,
+# including those the account organizes itself.
+ISSUER_FIELDS = [
+    "invoice_address_from_name",
+    "invoice_address_from",
+    "invoice_address_from_zipcode",
+    "invoice_address_from_city",
+    "invoice_address_from_country",
+    "invoice_address_from_tax_id",
+    "invoice_address_from_vat_id",
+]
+
+
 class OrganizerOnBehalfSettingsForm(SettingsForm):
+    auto_fields = ISSUER_FIELDS
+
     onbehalf_transition = forms.BooleanField(
         label=_("Transition mode"),
         help_text=_(
@@ -196,6 +212,16 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
     onbehalf_settlement_prefix = forms.CharField(
         label=_("Prefix of settlement numbers"), required=False, max_length=30
     )
+
+    def clean_invoice_address_from_vat_id(self):
+        # as in pretix' invoice settings of an event
+        from pretix.base.models.tax import VAT_ID_COUNTRIES
+
+        value = self.cleaned_data.get("invoice_address_from_vat_id")
+        country = self.cleaned_data.get("invoice_address_from_country")
+        if value and country and country not in VAT_ID_COUNTRIES:
+            return ""
+        return value
 
     def clean_onbehalf_commission_tax_rate(self):
         # Stored as text: an empty value must stay readable for hierarkey,

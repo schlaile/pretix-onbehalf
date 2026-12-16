@@ -18,6 +18,7 @@ from pretix.helpers.compat import CompatDeleteView
 from .checks import blocking_events, event_issues
 from .forms import (
     COMMISSION_KEYS,
+    ISSUER_FIELDS,
     EventPrincipalForm,
     OrganizerOnBehalfSettingsForm,
     PrincipalForm,
@@ -74,6 +75,7 @@ class PrincipalListView(PrincipalMixin, ListView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["settings_form"] = kwargs.get("settings_form") or self.get_settings_form()
+        ctx["issuer_fields"] = [ctx["settings_form"][k] for k in ISSUER_FIELDS]
         ctx["transition"] = in_transition(self.request.organizer)
         ctx["blocking"] = blocking_events(self.request.organizer)
         return ctx

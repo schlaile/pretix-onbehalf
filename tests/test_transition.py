@@ -151,3 +151,35 @@ def test_save_commission_settings(organizer, admin_team, user):
         organizer.settings.flush()
         assert organizer.settings.get("onbehalf_commission_tax_rate") in ("", None)
     assert c.get(LIST_URL).status_code == 200
+
+
+@pytest.mark.django_db
+def test_issuer_on_organizer_level(organizer, event, admin_team, user, small_business):
+    from pretix_onbehalf.settlement import issuer_data, preconditions
+
+    c = login(user)
+    data = {
+        "onbehalf_transition": "on",
+        "onbehalf_require_for_zero_tax": "on",
+        "onbehalf_commission_tax_rate": "19",
+        "onbehalf_settlement_prefix": "PTIX-",
+        "invoice_address_from_name": "Music Shop GmbH",
+        "invoice_address_from": "Shop Street 2",
+        "invoice_address_from_zipcode": "76133",
+        "invoice_address_from_city": "Karlsruhe",
+        "invoice_address_from_country": "DE",
+        "invoice_address_from_tax_id": "35000/12345",
+    }
+    assert c.post(LIST_URL, data).status_code == 302
+    assert "Music Shop GmbH" in c.get(LIST_URL).content.decode()
+    with scopes_disabled():
+        event.settings.flush()
+        # all events inherit it, also those the account organizes itself
+        event.settings.set(SETTING_KEY, SELF)
+        assert event.settings.invoice_address_from_tax_id == "35000/12345"
+        event.settings.set(SETTING_KEY, str(small_business.pk))
+        assert issuer_data(event)["name"] == "Music Shop GmbH"
+        assert preconditions(event)[1] == []
+        # the event can override it
+        event.settings.invoice_address_from_name = "Other GmbH"
+        assert issuer_data(event)["name"] == "Other GmbH"

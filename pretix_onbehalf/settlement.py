@@ -65,8 +65,9 @@ def preconditions(event):
     ):
         errors.append(
             _(
-                "Enter your own name, address and tax ID or VAT ID in the invoice "
-                "settings first."
+                "Enter your own name, address and tax ID or VAT ID first: in the "
+                "organizer account under \"Organizers of events\", or in the invoice "
+                "settings of the event."
             )
         )
     elif issuer["country"] != str(principal.country):

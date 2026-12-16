@@ -85,6 +85,17 @@
         {% bootstrap_field settings_form.onbehalf_commission_tax_rate layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_commission_account layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_settlement_prefix layout="horizontal" %}
+        <h3>{% trans "Your address on invoices and settlements" %}</h3>
+        <p class="help-block">
+            {% blocktrans trimmed %}
+                Default for all events of this organizer account, including events you organize yourself:
+                pretix uses it on its invoices, this plugin on settlements. An event can override it in its
+                invoice settings.
+            {% endblocktrans %}
+        </p>
+        {% for f in issuer_fields %}
+            {% bootstrap_field f layout="horizontal" %}
+        {% endfor %}
         <div class="form-group submit-group">
             <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>
         </div>
