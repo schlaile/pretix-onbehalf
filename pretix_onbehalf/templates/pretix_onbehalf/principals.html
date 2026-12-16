@@ -78,13 +78,16 @@
         </tbody>
     </table>
     <h2>{% trans "Settings" %}</h2>
-    <form action="" method="post" class="form-horizontal">
+    <form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
         {% csrf_token %}
         {% bootstrap_field settings_form.onbehalf_transition layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_require_for_zero_tax layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_commission_tax_rate layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_commission_account layout="horizontal" %}
         {% bootstrap_field settings_form.onbehalf_settlement_prefix layout="horizontal" %}
+        {% bootstrap_field settings_form.onbehalf_letterhead layout="horizontal" %}
+        {% bootstrap_field settings_form.onbehalf_letterhead_top layout="horizontal" %}
+        {% bootstrap_field settings_form.onbehalf_letterhead_bottom layout="horizontal" %}
         <h3>{% trans "Your address on invoices and settlements" %}</h3>
         <p class="help-block">
             {% blocktrans trimmed %}

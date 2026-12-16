@@ -2,11 +2,14 @@ from datetime import date
 from decimal import Decimal
 from io import BytesIO
 
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.utils.formats import date_format, localize
 from django.utils.html import escape
 from django.utils.translation import gettext as _
 from pretix.base.invoicing.pdf import BaseReportlabInvoiceRenderer, NumberedCanvas
 from pretix.base.templatetags.money import money_filter
+from pypdf import PdfReader, PdfWriter, Transformation
 from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
@@ -16,9 +19,53 @@ def _date(value):
     return date_format(date.fromisoformat(value), "SHORT_DATE_FORMAT")
 
 
+def _underlay(pdf, letterhead):
+    """Puts the first page of the letterhead under every page, scaled to it."""
+    # hierarkey hands out the file opened in text mode
+    with default_storage.open(letterhead.name, "rb") as f:
+        background = PdfReader(BytesIO(f.read())).pages[0]
+    reader = PdfReader(BytesIO(pdf))
+    writer = PdfWriter()
+    bw, bh = float(background.mediabox.width), float(background.mediabox.height)
+    for page in reader.pages:
+        w, h = float(page.mediabox.width), float(page.mediabox.height)
+        scale = min(w / bw, h / bh)
+        page.merge_transformed_page(
+            background,
+            Transformation()
+            .translate(-float(background.mediabox.left), -float(background.mediabox.bottom))
+            .scale(scale)
+            .translate((w - bw * scale) / 2, (h - bh * scale) / 2),
+            over=False,
+        )
+        writer.add_page(page)
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
 def _percent(value):
     text = format(Decimal(value).normalize(), "f")
     return localize(Decimal(text))
+
+
+class _Canvas(NumberedCanvas):
+    """NumberedCanvas with the page number at an adjustable height: a letterhead
+    may have its footer where pretix puts it."""
+
+    page_number_y = 10 * mm
+
+    def drawRightString(self, x, y, text, *args, **kwargs):
+        if getattr(self, "_numbering", False):
+            y = self.page_number_y
+        return super().drawRightString(x, y, text, *args, **kwargs)
+
+    def draw_page_number(self, page_count):
+        self._numbering = True
+        try:
+            super().draw_page_number(page_count)
+        finally:
+            self._numbering = False
 
 
 class SettlementRenderer(BaseReportlabInvoiceRenderer):
@@ -28,14 +75,25 @@ class SettlementRenderer(BaseReportlabInvoiceRenderer):
         kwargs["font_regular"] = self.font_regular
         # PDF/A: no reference to the standard font, which is not embedded
         kwargs["initialFontName"] = self.font_regular
-        return NumberedCanvas(*args, **kwargs)
+        canvas = _Canvas(*args, **kwargs)
+        if self.letterhead:
+            canvas.page_number_y = self.bottom_margin - 6 * mm
+        return canvas
 
     def render(self, settlement):
         self.settlement = settlement
         self.data = settlement.data
+        settings = self.event.organizer.settings
+        self.letterhead = settings.get("onbehalf_letterhead", as_type=File)
+        if self.letterhead:
+            self.top_margin = settings.get("onbehalf_letterhead_top", as_type=int) * mm
+            self.bottom_margin = settings.get("onbehalf_letterhead_bottom", as_type=int) * mm
         buffer = BytesIO()
         self._build_doc(buffer)
-        return buffer.getvalue()
+        pdf = buffer.getvalue()
+        if self.letterhead:
+            pdf = _underlay(pdf, self.letterhead)
+        return pdf
 
     def _get_first_page_frames(self, doc):
         return self._get_other_page_frames(doc)

@@ -389,3 +389,33 @@ def test_event_staff_can_not_change_commission_settings(ready, event_team, user,
     with scopes_disabled():
         ready = type(ready).objects.get(pk=ready.pk)
         assert not ready.settings.get("onbehalf_commission_account")
+
+
+def _letterhead_pdf():
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen.canvas import Canvas
+
+    buf = BytesIO()
+    c = Canvas(buf, pagesize=A4)
+    c.drawString(100, 800, "LETTERHEAD-MARK")
+    c.save()
+    return buf.getvalue()
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_letterhead(ready, ticket):
+    from django.core.files.base import ContentFile
+    from django.core.files.storage import default_storage
+
+    name = default_storage.save("letterhead.pdf", ContentFile(_letterhead_pdf()))
+    ready.organizer.settings.set("onbehalf_letterhead", "file://" + name)
+    make_order(ready, ticket, "AAAAA", [D("25.00")])
+    s = settle(ready)
+    text = pdf_text(s)
+    assert "LETTERHEAD-MARK" in text and "S-00001" in text
+    # the e-invoice is still attached
+    s.file.open("rb")
+    reader = PdfReader(BytesIO(s.file.read()))
+    assert "factur-x.xml" in reader.attachments
+    assert len(reader.pages) == 1

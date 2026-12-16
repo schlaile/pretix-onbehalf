@@ -12,6 +12,8 @@
 - No statement and no order snapshot for events without a selection.
 - Commission with four decimal places, e.g. 33.3333 % for one third.
 - Fix: saving the organizer settings for the first time failed with an error.
+- Letterhead: a PDF under every page of a settlement, with adjustable space
+  at the top and the bottom.
 - Your invoice address and tax IDs on organizer level, as default for all
   events (pretix only offers them per event).
 

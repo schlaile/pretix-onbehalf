@@ -187,3 +187,28 @@ def test_issuer_on_organizer_level(organizer, event, admin_team, user, small_bus
         # the event can override it
         event.settings.invoice_address_from_name = "Other GmbH"
         assert issuer_data(event)["name"] == "Other GmbH"
+
+
+@pytest.mark.django_db
+def test_letterhead_upload(organizer, admin_team, user):
+    from django.core.files import File
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from tests.test_settlement import _letterhead_pdf
+
+    c = login(user)
+    data = {
+        "onbehalf_transition": "on",
+        "onbehalf_settlement_prefix": "PTIX-",
+        "onbehalf_letterhead_top": "45",
+        "onbehalf_letterhead_bottom": "30",
+    }
+    bad = dict(data, onbehalf_letterhead=SimpleUploadedFile("x.pdf", b"no pdf", "application/pdf"))
+    assert c.post(LIST_URL, bad).status_code == 200
+    good = dict(data, onbehalf_letterhead=SimpleUploadedFile(
+        "letterhead.pdf", _letterhead_pdf(), "application/pdf"
+    ))
+    assert c.post(LIST_URL, good).status_code == 302
+    with scopes_disabled():
+        organizer.settings.flush()
+        assert organizer.settings.get("onbehalf_letterhead", as_type=File)

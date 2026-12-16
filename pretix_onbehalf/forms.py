@@ -1,6 +1,8 @@
 from django import forms
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _, ngettext_lazy
 from pretix.base.forms import I18nModelForm, SettingsForm
+from pretix.control.forms import ExtFileField
 
 from .models import Principal
 from .settings import SELF
@@ -212,6 +214,37 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
     onbehalf_settlement_prefix = forms.CharField(
         label=_("Prefix of settlement numbers"), required=False, max_length=30
     )
+    onbehalf_letterhead = ExtFileField(
+        label=_("Letterhead"),
+        ext_whitelist=(".pdf",),
+        max_size=settings.FILE_UPLOAD_MAX_SIZE_OTHER,
+        required=False,
+        help_text=_(
+            "A PDF in A4 that is printed under every page of a settlement. Its fonts must "
+            "be embedded, as settlements are archived as PDF/A."
+        ),
+    )
+    onbehalf_letterhead_top = forms.IntegerField(
+        label=_("Space for the letterhead at the top (mm)"),
+        min_value=10, max_value=150, required=False,
+    )
+    onbehalf_letterhead_bottom = forms.IntegerField(
+        label=_("Space for the letterhead at the bottom (mm)"),
+        min_value=10, max_value=150, required=False,
+    )
+
+    def clean_onbehalf_letterhead(self):
+        value = self.cleaned_data.get("onbehalf_letterhead")
+        if value and hasattr(value, "content_type"):  # a new upload
+            from pypdf import PdfReader
+            from pypdf.errors import PdfReadError
+
+            try:
+                PdfReader(value).pages[0]
+            except (PdfReadError, IndexError, ValueError):
+                raise forms.ValidationError(_("This is not a valid PDF."))
+            value.seek(0)
+        return value
 
     def clean_invoice_address_from_vat_id(self):
         # as in pretix' invoice settings of an event

@@ -5,6 +5,7 @@ The value is either empty (nothing selected yet), ``"self"`` (the organizer
 account itself is the organizer of the event) or the primary key of a
 :class:`~pretix_onbehalf.models.Principal`.
 """
+from django.core.files import File
 from pretix.base.models import Event
 from pretix.base.settings import settings_hierarkey
 
@@ -19,6 +20,11 @@ settings_hierarkey.add_default("onbehalf_settlement_prefix", "S-", str)
 # New installations start in transition mode, so that enabling the plugin does
 # not stop sales of events that have not been configured yet.
 settings_hierarkey.add_default("onbehalf_transition", "True", bool)
+# Letterhead (a PDF) under the settlements, with the space it needs at the top
+# and the bottom of each page in mm
+settings_hierarkey.add_default("onbehalf_letterhead", None, File)
+settings_hierarkey.add_default("onbehalf_letterhead_top", "45", int)
+settings_hierarkey.add_default("onbehalf_letterhead_bottom", "30", int)
 
 
 def in_transition(organizer):

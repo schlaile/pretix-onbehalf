@@ -70,6 +70,7 @@ class PrincipalListView(PrincipalMixin, ListView):
         return OrganizerOnBehalfSettingsForm(
             obj=self.request.organizer,
             data=self.request.POST if self.request.method == "POST" else None,
+            files=self.request.FILES if self.request.method == "POST" else None,
         )
 
     def get_context_data(self, **kwargs):

@@ -36,6 +36,11 @@ can see that the contract is concluded with the artist and not with the shop.
   issuer (name, address, tax number, VAT ID) only per event. The plugin's
   settings page sets it for the organizer account, as default for all events,
   including those the account organizes itself; events can still override it.
+- **Letterhead**: a PDF (A4, fonts embedded) uploaded on the settings page
+  is put under every page of a settlement; the space it needs at the top and
+  the bottom is adjustable. To convert an EPS:
+  `gs -dNOPAUSE -dBATCH -dSAFER -sPAPERSIZE=a4 -dFIXEDMEDIA -sDEVICE=pdfwrite
+  -sColorConversionStrategy=RGB -dEmbedAllFonts=true -sOutputFile=letterhead.pdf letterhead.eps`
 - **Transition mode** (organizer account → Settings → Organizers of events),
   on by default after installation: events are sold even if they have a
   problem and the shop shows no statement for events without a selection.
