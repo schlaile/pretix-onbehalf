@@ -197,6 +197,12 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
         label=_("Prefix of settlement numbers"), required=False, max_length=30
     )
 
+    def clean_onbehalf_commission_tax_rate(self):
+        # Stored as text: an empty value must stay readable for hierarkey,
+        # which compares the old value converted to the type of the new one.
+        value = self.cleaned_data.get("onbehalf_commission_tax_rate")
+        return "" if value is None else format(value.normalize(), "f")
+
     def clean_onbehalf_transition(self):
         from .checks import blocking_events
 

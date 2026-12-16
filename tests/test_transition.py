@@ -124,3 +124,30 @@ def test_overview_and_finishing(organizer, event, ticket, admin_team, user, smal
     with scopes_disabled():
         organizer.settings.flush()
         assert not organizer.settings.get("onbehalf_transition", as_type=bool)
+
+
+@pytest.mark.django_db
+def test_save_commission_settings(organizer, admin_team, user):
+    c = login(user)
+    data = {
+        "onbehalf_transition": "on",
+        "onbehalf_require_for_zero_tax": "on",
+        "onbehalf_commission_tax_rate": "19",
+        "onbehalf_commission_account": "8140",
+        "onbehalf_settlement_prefix": "PTIX-",
+    }
+    assert c.post(LIST_URL, data).status_code == 302
+    with scopes_disabled():
+        organizer.settings.flush()
+        assert organizer.settings.get("onbehalf_commission_tax_rate") == "19"
+        assert organizer.settings.get("onbehalf_settlement_prefix") == "PTIX-"
+    # change and empty again
+    assert c.post(LIST_URL, dict(data, onbehalf_commission_tax_rate="10")).status_code == 302
+    with scopes_disabled():
+        organizer.settings.flush()
+        assert organizer.settings.get("onbehalf_commission_tax_rate") == "10"
+    assert c.post(LIST_URL, dict(data, onbehalf_commission_tax_rate="")).status_code == 302
+    with scopes_disabled():
+        organizer.settings.flush()
+        assert organizer.settings.get("onbehalf_commission_tax_rate") in ("", None)
+    assert c.get(LIST_URL).status_code == 200

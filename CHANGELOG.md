@@ -10,6 +10,7 @@
   wait for the end of the transition.
 - No statement and no order snapshot for events without a selection.
 - Commission with four decimal places, e.g. 33.3333 % for one third.
+- Fix: saving the organizer settings for the first time failed with an error.
 
 ## 0.1.0 (unreleased)
 
