@@ -120,10 +120,13 @@ class SettlementForm(forms.Form):
         label=_("Commission (%)"),
         min_value=0,
         max_value=100,
-        max_digits=5,
-        decimal_places=2,
+        max_digits=7,
+        decimal_places=4,
         localize=True,
-        help_text=_("Your share of the ticket price, VAT on the commission included."),
+        help_text=_(
+            "Your share of the ticket price, VAT on the commission included. For one "
+            "third, enter 33.3333."
+        ),
     )
     other_description = forms.CharField(
         label=_("Other ticket sales"),

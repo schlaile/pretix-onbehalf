@@ -9,6 +9,7 @@
   upcoming events with problems are listed on the settings page, settlements
   wait for the end of the transition.
 - No statement and no order snapshot for events without a selection.
+- Commission with four decimal places, e.g. 33.3333 % for one third.
 
 ## 0.1.0 (unreleased)
 

@@ -97,6 +97,19 @@ def test_amounts_and_pdf(ready, ticket):
 
 @pytest.mark.django_db
 @scopes_disabled()
+def test_one_third(ready, ticket):
+    # 13 participants at 230 EUR, one third for us
+    for n in range(13):
+        make_order(ready, ticket, "W%04d" % n, [D("230.00")])
+    s = create_settlement(ready, D("33.3333"))
+    assert (s.revenue, s.commission_gross, s.commission_tax, s.payout) == (
+        D("2990.00"), D("996.67"), D("159.13"), D("1993.33"),
+    )
+    assert "33.3333" in pdf_text(s)
+
+
+@pytest.mark.django_db
+@scopes_disabled()
 def test_second_settlement_contains_difference(ready, ticket):
     a = make_order(ready, ticket, "AAAAA", [D("25.00"), D("25.00")])
     settle(ready)

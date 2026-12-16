@@ -78,13 +78,13 @@ class Principal(LoggedModel):
     commission_percent = models.DecimalField(
         null=True,
         blank=True,
-        max_digits=5,
-        decimal_places=2,
+        max_digits=7,
+        decimal_places=4,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
         verbose_name=_("Commission (%)"),
         help_text=_(
             "Your share of the ticket price, VAT on the commission included. Can be "
-            "changed for each settlement."
+            "changed for each settlement. For one third, enter 33.3333."
         ),
     )
 

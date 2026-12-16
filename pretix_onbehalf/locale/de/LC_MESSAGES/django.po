@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-onbehalf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 17:16+0100\n"
+"POT-Creation-Date: 2026-12-16 18:57+0100\n"
 "PO-Revision-Date: 2026-11-28 16:10+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -108,7 +108,7 @@ msgstr ""
 "Ein Steuerhinweis ist erforderlich, wenn der Vertragspartner keine "
 "Umsatzsteuer berechnet."
 
-#: forms.py:62 forms.py:185
+#: forms.py:62 forms.py:188
 msgid "Account for your commission"
 msgstr "Konto für Ihre Provision"
 
@@ -116,7 +116,7 @@ msgstr "Konto für Ihre Provision"
 msgid "Leave empty to use the value of the organizer account."
 msgstr "Leer lassen, um den Wert des Veranstalterkontos zu verwenden."
 
-#: forms.py:68 forms.py:178
+#: forms.py:68 forms.py:181
 msgid "VAT rate on your commission (%)"
 msgstr "Umsatzsteuersatz auf Ihre Provision (%)"
 
@@ -151,45 +151,47 @@ msgstr "{name} (deaktiviert)"
 msgid "Commission (%)"
 msgstr "Provision (%)"
 
-#: forms.py:126
-msgid "Your share of the ticket price, VAT on the commission included."
+#: forms.py:127
+msgid ""
+"Your share of the ticket price, VAT on the commission included. For one "
+"third, enter 33.3333."
 msgstr ""
 "Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die "
-"Provision."
+"Provision. Für ein Drittel geben Sie 33,3333 ein."
 
-#: forms.py:129
+#: forms.py:132
 msgid "Other ticket sales"
 msgstr "Weitere Ticketverkäufe"
 
-#: forms.py:132
+#: forms.py:135
 msgid "Tickets you sold for this event outside of pretix, e.g. at the till."
 msgstr ""
 "Tickets für diese Veranstaltung, die Sie außerhalb von pretix verkauft "
 "haben, z. B. an der Kasse."
 
-#: forms.py:135 forms.py:144 pdf.py:122
+#: forms.py:138 forms.py:147 pdf.py:122
 msgid "Amount"
 msgstr "Betrag"
 
-#: forms.py:138
+#: forms.py:141
 msgid "Amounts already paid to the organizer of the event"
 msgstr "Bereits an den Vertragspartner gezahlt"
 
-#: forms.py:141
+#: forms.py:144
 msgid ""
 "E.g. advance payments, or money collected by the organizer of the event."
 msgstr ""
 "Z. B. Vorschüsse oder Geld, das der Vertragspartner selbst eingenommen hat."
 
-#: forms.py:152
+#: forms.py:155
 msgid "Enter both a description and an amount, or neither."
 msgstr "Geben Sie Beschreibung und Betrag an oder keins von beiden."
 
-#: forms.py:159 templates/pretix_onbehalf/principals.html:17
+#: forms.py:162 templates/pretix_onbehalf/principals.html:17
 msgid "Transition mode"
 msgstr "Übergangsbetrieb"
 
-#: forms.py:161
+#: forms.py:164
 msgid ""
 "While this is checked, events are sold even if their organizer has not been "
 "selected yet or does not match the tax rules, and settlements can not be "
@@ -202,12 +204,12 @@ msgstr ""
 "Veranstalter laufender Veranstaltungen nachzutragen. Er lässt sich erst "
 "beenden, wenn keine kommende Veranstaltung mehr ein Problem hat."
 
-#: forms.py:169
+#: forms.py:172
 msgid "Events of this organizer account must not sell products without VAT"
 msgstr ""
 "Eigene Veranstaltungen dürfen keine Produkte ohne Umsatzsteuer verkaufen"
 
-#: forms.py:171
+#: forms.py:174
 msgid ""
 "If checked, products without VAT can only be sold for events that are "
 "organized by someone else who does not charge VAT. Uncheck this only if this"
@@ -218,11 +220,11 @@ msgstr ""
 "Deaktivieren Sie das nur, wenn dieses Veranstalterkonto selbst "
 "umsatzsteuerfreie Tickets verkauft."
 
-#: forms.py:182
+#: forms.py:185
 msgid "Required for settlements. Can be changed per event."
 msgstr "Wird für Abrechnungen benötigt. Lässt sich je Veranstaltung ändern."
 
-#: forms.py:189
+#: forms.py:192
 msgid ""
 "Number of the revenue account in your accounting system. It is passed on "
 "through the API and not printed. Can be changed per event."
@@ -230,11 +232,11 @@ msgstr ""
 "Nummer des Erlöskontos in Ihrer Buchhaltung. Wird über die API weitergegeben"
 " und nicht gedruckt. Lässt sich je Veranstaltung ändern."
 
-#: forms.py:194
+#: forms.py:197
 msgid "Prefix of settlement numbers"
 msgstr "Präfix der Abrechnungsnummern"
 
-#: forms.py:206
+#: forms.py:209
 #, python-format
 msgid ""
 "The transition can not be finished: %(count)d upcoming event still has a "
@@ -337,10 +339,11 @@ msgstr ""
 #: models.py:86
 msgid ""
 "Your share of the ticket price, VAT on the commission included. Can be "
-"changed for each settlement."
+"changed for each settlement. For one third, enter 33.3333."
 msgstr ""
 "Ihr Anteil am Ticketpreis, einschließlich der Umsatzsteuer auf die "
-"Provision. Lässt sich bei jeder Abrechnung ändern."
+"Provision. Kann bei jeder Abrechnung geändert werden. Für ein Drittel geben "
+"Sie 33,3333 ein."
 
 #: pdf.py:68 snapshot.py:100
 #, python-brace-format
