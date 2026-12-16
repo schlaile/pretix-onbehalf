@@ -296,7 +296,11 @@ class SettlementView(EventPermissionRequiredMixin, FormView):
         event = self.request.event
         principal, ctx["errors"] = preconditions(event)
         ctx["may_write"] = self.may_write()
-        ctx["transition"] = in_transition(event.organizer)
+        ctx["issues"] = event_issues(event)
+        ctx["event_settings_url"] = reverse(
+            "plugins:pretix_onbehalf:event.settings",
+            kwargs={"organizer": event.organizer.slug, "event": event.slug},
+        )
         ctx["settlements"] = Settlement.objects.filter(event=event).select_related(
             "principal", "reverses", "reversed_by"
         )

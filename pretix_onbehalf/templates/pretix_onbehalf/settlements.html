@@ -44,17 +44,19 @@
         <div class="alert alert-danger"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
     {% elif may_write %}
         <h2>{% trans "New settlement" %}</h2>
-        {% if transition %}
-            <div class="alert alert-info">{% blocktrans trimmed %}
-                Transition mode: you can preview settlements, but they can only be issued once the transition
-                mode has been finished in the settings of the organizer account.
-            {% endblocktrans %}</div>
+        {% if issues %}
+            <div class="alert alert-danger">
+                <strong>{% trans "This event has problems. You can preview a settlement, but issue it only once they are fixed:" %}</strong>
+                <ul>{% for i in issues %}<li>{{ i }}</li>{% endfor %}</ul>
+                <a href="{{ event_settings_url }}">{% trans "Organizer of the event" %}</a>
+            </div>
         {% endif %}
         {% for w in warnings %}<div class="alert alert-warning">{{ w }}</div>{% endfor %}
         <form method="post" class="form-horizontal">
             {% csrf_token %}
             {% bootstrap_form form layout="control" %}
             {% if data %}
+                <h3>{% trans "Preview" %}</h3>
                 <table class="table table-condensed">
                     {% for l in data.lines %}
                         <tr><td>{% if l.count %}{{ l.count }} × {% endif %}{{ l.name }}</td><td class="text-right flip">{{ l.amount|money:request.event.currency }}</td></tr>
@@ -70,8 +72,8 @@
                 <input type="hidden" name="expected" value="{{ expected }}">
             {% endif %}
             <div class="form-group submit-group">
-                <button type="submit" name="action" value="preview" class="btn btn-default">{% trans "Preview" %}</button>
-                {% if data and not transition %}<button type="submit" name="action" value="create" class="btn btn-primary">{% trans "Issue settlement" %}</button>{% endif %}
+                <button type="submit" name="action" value="preview" class="btn btn-default">{% if data %}{% trans "Recalculate" %}{% else %}{% trans "Preview" %}{% endif %}</button>
+                {% if data and not issues %}{% if data.lines or data.advance %}<button type="submit" name="action" value="create" class="btn btn-primary">{% trans "Issue settlement" %}</button>{% endif %}{% endif %}
             </div>
         </form>
     {% endif %}

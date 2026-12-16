@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-onbehalf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 21:07+0100\n"
+"POT-Creation-Date: 2026-12-16 21:20+0100\n"
 "PO-Revision-Date: 2026-11-28 16:10+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -123,6 +123,7 @@ msgstr "Umsatzsteuersatz auf Ihre Provision (%)"
 #: forms.py:78 signals.py:91 signals.py:317
 #: templates/pretix_onbehalf/event_settings.html:5
 #: templates/pretix_onbehalf/settlements.html:12
+#: templates/pretix_onbehalf/settlements.html:51
 msgid "Organizer of the event"
 msgstr "Vertragspartner"
 
@@ -194,15 +195,15 @@ msgstr "Übergangsbetrieb"
 #: forms.py:180
 msgid ""
 "While this is checked, events are sold even if their organizer has not been "
-"selected yet or does not match the tax rules, and settlements can not be "
-"issued. Use it to enter the organizers of running events. It can only be "
-"unchecked once no upcoming event has a problem."
+"selected yet or does not match the tax rules. Use it to enter the organizers"
+" of running events. Settlements are possible for every event without a "
+"problem. It can only be unchecked once no upcoming event has a problem."
 msgstr ""
 "Solange dies aktiv ist, werden Veranstaltungen auch dann verkauft, wenn noch"
-" kein Veranstalter gewählt ist oder er nicht zu den Steuerregeln passt, und "
-"es können keine Abrechnungen erstellt werden. Nutzen Sie ihn, um die "
-"Veranstalter laufender Veranstaltungen nachzutragen. Er lässt sich erst "
-"beenden, wenn keine kommende Veranstaltung mehr ein Problem hat."
+" kein Veranstalter gewählt ist oder er nicht zu den Steuerregeln passt. "
+"Nutzen Sie ihn, um die Veranstalter laufender Veranstaltungen nachzutragen. "
+"Abrechnungen sind für jede Veranstaltung ohne Problem möglich. Er lässt sich"
+" erst beenden, wenn keine kommende Veranstaltung mehr ein Problem hat."
 
 #: forms.py:188
 msgid "Events of this organizer account must not sell products without VAT"
@@ -427,12 +428,12 @@ msgstr "{percent} % der Ticketgelder, Nettobetrag"
 msgid "plus {rate} % VAT"
 msgstr "zzgl. {rate} % USt"
 
-#: pdf.py:164 templates/pretix_onbehalf/settlements.html:65
+#: pdf.py:164 templates/pretix_onbehalf/settlements.html:67
 msgid "Commission including VAT"
 msgstr "Provision einschließlich USt"
 
 #: pdf.py:175 templates/pretix_onbehalf/settlements.html:13
-#: templates/pretix_onbehalf/settlements.html:64
+#: templates/pretix_onbehalf/settlements.html:66
 msgid "Ticket money"
 msgstr "Ticketgelder"
 
@@ -453,17 +454,11 @@ msgstr "Auszahlung an Sie"
 msgid "Payable to us"
 msgstr "Zahlung an uns"
 
-#: settlement.py:32
-msgid ""
-"Settlements can only be issued once the transition mode has been finished."
-msgstr ""
-"Abrechnungen können erst nach Ende des Übergangsbetriebs erstellt werden."
-
-#: settlement.py:60
+#: settlement.py:56
 msgid "This event is not organized by somebody else."
 msgstr "Diese Veranstaltung hat keinen anderen Vertragspartner."
 
-#: settlement.py:68
+#: settlement.py:64
 msgid ""
 "Enter your own name, address and tax ID or VAT ID first: in the organizer "
 "account under \"Organizers of events\", or in the invoice settings of the "
@@ -473,7 +468,7 @@ msgstr ""
 "IdNr. ein: im Veranstalterkonto unter „Vertragspartner“ oder in den "
 "Rechnungseinstellungen der Veranstaltung."
 
-#: settlement.py:76
+#: settlement.py:72
 msgid ""
 "The organizer of the event is located in a different country. Settlements "
 "across borders are not supported."
@@ -481,16 +476,16 @@ msgstr ""
 "Der Vertragspartner sitzt in einem anderen Land. Grenzüberschreitende "
 "Abrechnungen werden nicht unterstützt."
 
-#: settlement.py:81
+#: settlement.py:77
 msgid "Enter the VAT rate on your commission first."
 msgstr "Tragen Sie zuerst den Umsatzsteuersatz auf Ihre Provision ein."
 
-#: settlement.py:134
+#: settlement.py:130
 #, python-brace-format
 msgid "The amount paid does not match the order total: {orders}"
 msgstr "Gezahlter Betrag und Bestellsumme stimmen nicht überein: {orders}"
 
-#: settlement.py:141
+#: settlement.py:137
 #, python-brace-format
 msgid ""
 "{count} orders were placed before the organizer of the event was selected, "
@@ -501,26 +496,31 @@ msgstr ""
 "Den Kunden wurde daher nicht angezeigt, in wessen Namen die Tickets verkauft"
 " wurden. Sie sind enthalten: {orders}"
 
-#: settlement.py:148
+#: settlement.py:144
 #, python-brace-format
 msgid "Fees of {amount} are your own revenue and not part of the settlement."
 msgstr ""
 "Gebühren von {amount} sind Ihr eigener Umsatz und nicht Teil der Abrechnung."
 
-#: settlement.py:153
+#: settlement.py:149
 msgid "The event is not over yet."
 msgstr "Die Veranstaltung ist noch nicht vorbei."
 
-#: settlement.py:280 templates/pretix_onbehalf/settlements.html:62
+#: settlement.py:272
+#, python-brace-format
+msgid "Fix the problems of this event first: {issues}"
+msgstr "Beheben Sie zuerst die Probleme dieser Veranstaltung: {issues}"
+
+#: settlement.py:282 templates/pretix_onbehalf/settlements.html:64
 msgid "There is nothing to settle."
 msgstr "Es gibt nichts abzurechnen."
 
-#: settlement.py:282
+#: settlement.py:284
 msgid "The figures have changed. Please check the preview again."
 msgstr ""
 "Die Zahlen haben sich geändert. Bitte prüfen Sie die Vorschau noch einmal."
 
-#: settlement.py:300
+#: settlement.py:302
 msgid "This settlement can not be reversed."
 msgstr "Diese Abrechnung kann nicht storniert werden."
 
@@ -676,20 +676,18 @@ msgstr ""
 #, python-format
 msgid ""
 "Tickets are still sold for all events. %(count)s upcoming event still has a "
-"problem and would not be sold without transition mode. Settlements can not "
-"be issued yet."
+"problem and would not be sold without transition mode."
 msgid_plural ""
 "Tickets are still sold for all events. %(count)s upcoming events still have "
-"a problem and would not be sold without transition mode. Settlements can not"
-" be issued yet."
+"a problem and would not be sold without transition mode."
 msgstr[0] ""
 "Tickets werden weiter für alle Veranstaltungen verkauft. %(count)s kommende "
 "Veranstaltung hat noch ein Problem und würde ohne Übergangsbetrieb nicht "
-"verkauft. Abrechnungen können noch nicht erstellt werden."
+"verkauft."
 msgstr[1] ""
 "Tickets werden weiter für alle Veranstaltungen verkauft. %(count)s kommende "
 "Veranstaltungen haben noch ein Problem und würden ohne Übergangsbetrieb "
-"nicht verkauft. Abrechnungen können noch nicht erstellt werden."
+"nicht verkauft."
 
 #: templates/pretix_onbehalf/principals.html:25
 msgid "You can finish the transition below."
@@ -784,29 +782,32 @@ msgstr "Stornieren"
 msgid "New settlement"
 msgstr "Neue Abrechnung"
 
-#: templates/pretix_onbehalf/settlements.html:48
+#: templates/pretix_onbehalf/settlements.html:49
 msgid ""
-"Transition mode: you can preview settlements, but they can only be issued "
-"once the transition mode has been finished in the settings of the organizer "
-"account."
+"This event has problems. You can preview a settlement, but issue it only "
+"once they are fixed:"
 msgstr ""
-"Übergangsbetrieb: Sie können Abrechnungen in der Vorschau ansehen, aber erst"
-" erstellen, wenn der Übergangsbetrieb in den Einstellungen des "
-"Veranstalterkontos beendet ist."
+"Diese Veranstaltung hat Probleme. Sie können die Abrechnung in der Vorschau "
+"ansehen, aber erst ausstellen, wenn sie behoben sind:"
 
-#: templates/pretix_onbehalf/settlements.html:66
-msgid "of which VAT"
-msgstr "davon USt"
-
-#: templates/pretix_onbehalf/settlements.html:68
-msgid "Payable to the organizer of the event"
-msgstr "Auszahlung an den Vertragspartner"
-
-#: templates/pretix_onbehalf/settlements.html:73
+#: templates/pretix_onbehalf/settlements.html:59
+#: templates/pretix_onbehalf/settlements.html:75
 msgid "Preview"
 msgstr "Vorschau"
 
-#: templates/pretix_onbehalf/settlements.html:74
+#: templates/pretix_onbehalf/settlements.html:68
+msgid "of which VAT"
+msgstr "davon USt"
+
+#: templates/pretix_onbehalf/settlements.html:70
+msgid "Payable to the organizer of the event"
+msgstr "Auszahlung an den Vertragspartner"
+
+#: templates/pretix_onbehalf/settlements.html:75
+msgid "Recalculate"
+msgstr "Neu berechnen"
+
+#: templates/pretix_onbehalf/settlements.html:76
 msgid "Issue settlement"
 msgstr "Abrechnung ausstellen"
 
@@ -835,11 +836,11 @@ msgid "We could not save your changes. See below for details."
 msgstr ""
 "Ihre Änderungen konnten nicht gespeichert werden. Details finden Sie unten."
 
-#: views.py:325
+#: views.py:329
 msgid "You do not have permission to do this."
 msgstr "Dazu fehlt Ihnen die Berechtigung."
 
-#: views.py:345 views.py:374
+#: views.py:349 views.py:378
 #, python-brace-format
 msgid "Settlement {number} has been issued."
 msgstr "Die Abrechnung {number} wurde ausgestellt."

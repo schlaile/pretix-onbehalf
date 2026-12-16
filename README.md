@@ -38,8 +38,9 @@ can see that the contract is concluded with the artist and not with the shop.
   including those the account organizes itself; events can still override it.
 - **Transition mode** (organizer account → Settings → Organizers of events),
   on by default after installation: events are sold even if they have a
-  problem, the shop shows no statement for events without a selection, and
-  settlements can not be issued. The settings page lists all upcoming events
+  problem and the shop shows no statement for events without a selection.
+  Settlements can be issued for every event without a problem, in transition
+  mode as well as after it. The settings page lists all upcoming events
   with problems. The transition can only be finished once that list is empty.
   Orders placed before the organizer of their event was selected follow the
   later selection; settlements list them in a warning.

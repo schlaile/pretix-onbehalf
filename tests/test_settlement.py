@@ -153,9 +153,12 @@ def test_price_change(ready, ticket):
 
 @pytest.mark.django_db
 @scopes_disabled()
-def test_orders_of_other_principal_are_excluded(ready, ticket, regular):
+def test_orders_of_other_principal_are_excluded(ready, ticket, regular, vat19):
     make_order(ready, ticket, "AAAAA", [D("30.00")])
     ready.settings.set(SETTING_KEY, str(regular.pk))
+    # who charges VAT needs taxed products, or the event has a problem
+    ticket.tax_rule = vat19
+    ticket.save()
     make_order(ready, ticket, "BBBBB", [D("50.00")])
     assert settle(ready).revenue == D("50.00")
 

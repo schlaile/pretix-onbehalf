@@ -78,13 +78,17 @@ def test_past_events_do_not_count(organizer, event, ticket):
 
 @pytest.mark.django_db
 @scopes_disabled()
-def test_settlements_are_blocked_in_transition(ready, ticket):  # NOQA
+def test_settlements_in_transition(ready, ticket, vat19):  # NOQA
+    # An event without problems can be settled, also in transition mode
     transition(ready.organizer)
     make_order(ready, ticket, "AAA01", [Decimal("25.00")])
-    with pytest.raises(SettlementError):
-        create_settlement(ready, Decimal("33"))
-    transition(ready.organizer, False)
     assert create_settlement(ready, Decimal("33")).revenue == Decimal("25.00")
+    # not while the event has a problem (small business, but taxed product)
+    make_order(ready, ticket, "AAA02", [Decimal("25.00")])
+    ticket.tax_rule = vat19
+    ticket.save()
+    with pytest.raises(SettlementError, match="problems of this event"):
+        create_settlement(ready, Decimal("33"))
 
 
 @pytest.mark.django_db

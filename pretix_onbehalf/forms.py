@@ -178,9 +178,9 @@ class OrganizerOnBehalfSettingsForm(SettingsForm):
         label=_("Transition mode"),
         help_text=_(
             "While this is checked, events are sold even if their organizer has not been "
-            "selected yet or does not match the tax rules, and settlements can not be "
-            "issued. Use it to enter the organizers of running events. It can only be "
-            "unchecked once no upcoming event has a problem."
+            "selected yet or does not match the tax rules. Use it to enter the organizers "
+            "of running events. Settlements are possible for every event without a "
+            "problem. It can only be unchecked once no upcoming event has a problem."
         ),
         required=False,
     )

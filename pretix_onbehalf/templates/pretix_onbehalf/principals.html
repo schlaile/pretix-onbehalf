@@ -17,10 +17,10 @@
             <strong>{% trans "Transition mode" %}</strong><br>
             {% blocktrans trimmed count count=blocking|length %}
                 Tickets are still sold for all events. {{ count }} upcoming event still has a problem and would
-                not be sold without transition mode. Settlements can not be issued yet.
+                not be sold without transition mode.
             {% plural %}
                 Tickets are still sold for all events. {{ count }} upcoming events still have a problem and would
-                not be sold without transition mode. Settlements can not be issued yet.
+                not be sold without transition mode.
             {% endblocktrans %}
             {% if not blocking %}{% trans "You can finish the transition below." %}{% endif %}
         </div>

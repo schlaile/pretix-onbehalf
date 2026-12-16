@@ -12,12 +12,13 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Max, Sum
 from django.utils.timezone import now
-from django.utils.translation import gettext as _, gettext_lazy, override
+from django.utils.translation import gettext as _, override
 from pretix.base.models import Order, OrderPosition, Organizer
 
 from .einvoice import embed, has_invoice
 from .models import Settlement, SettlementPosition
-from .settings import get_principal, in_transition
+from .checks import event_issues
+from .settings import get_principal
 from .snapshot import has_snapshot, snapshot_for_order
 
 ZERO = Decimal("0.00")
@@ -26,11 +27,6 @@ CENT = Decimal("0.01")
 
 class SettlementError(Exception):
     pass
-
-
-TRANSITION_ERROR = gettext_lazy(
-    "Settlements can only be issued once the transition mode has been finished."
-)
 
 
 def to_decimal(value):
@@ -269,8 +265,14 @@ def fingerprint(data):
 @transaction.atomic
 def create_settlement(event, percent, other=None, advance=None, expected=None, user=None):
     _lock(event)
-    if in_transition(event.organizer):
-        raise SettlementError(TRANSITION_ERROR)
+    issues = event_issues(event)
+    if issues:
+        # Also in transition mode: what is settled must be configured correctly
+        raise SettlementError(
+            _("Fix the problems of this event first: {issues}").format(
+                issues=" ".join(str(i) for i in issues)
+            )
+        )
     principal, errors = preconditions(event)
     if errors:
         raise SettlementError(" ".join(errors))

@@ -6,8 +6,9 @@
   with VAT, PDF document with consecutive number and embedded e-invoice
   (ZUGFeRD / Factur-X), reversal, REST API.
 - Transition mode, on by default: enabling the plugin does not stop sales,
-  upcoming events with problems are listed on the settings page, settlements
-  wait for the end of the transition.
+  upcoming events with problems are listed on the settings page.
+- Settlements only for events without a problem, independent of the
+  transition mode.
 - No statement and no order snapshot for events without a selection.
 - Commission with four decimal places, e.g. 33.3333 % for one third.
 - Fix: saving the organizer settings for the first time failed with an error.
