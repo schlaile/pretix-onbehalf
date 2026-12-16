@@ -38,19 +38,32 @@ def to_decimal(value):
 
 
 def issuer_data(event):
-    s = event.settings
-    footer = s.get("invoice_footer_text", as_type=LazyI18nString)
+    # Saving the invoice settings of an event stores empty values, which would
+    # hide those of the organizer account: an empty value counts as not set.
+    own, org = event.settings, event.organizer.settings
+
+    def get(key):
+        return own.get(key) or org.get(key) or ""
+
+    def footer():
+        for s in (own, org):
+            value = s.get("invoice_footer_text", as_type=LazyI18nString)
+            text = value.localize(own.locale).strip() if value else ""
+            if text:
+                return text
+        return ""
+
     return {
-        "name": s.get("invoice_address_from_name") or "",
-        "street": s.get("invoice_address_from") or "",
-        "zipcode": s.get("invoice_address_from_zipcode") or "",
-        "city": s.get("invoice_address_from_city") or "",
-        "country": str(s.get("invoice_address_from_country") or ""),
-        "tax_id": s.get("invoice_address_from_tax_id") or "",
-        "vat_id": s.get("invoice_address_from_vat_id") or "",
+        "name": get("invoice_address_from_name"),
+        "street": get("invoice_address_from"),
+        "zipcode": get("invoice_address_from_zipcode"),
+        "city": get("invoice_address_from_city"),
+        "country": str(get("invoice_address_from_country")),
+        "tax_id": get("invoice_address_from_tax_id"),
+        "vat_id": get("invoice_address_from_vat_id"),
         # e.g. managing directors and commercial register, required on business
         # letters of companies in some countries
-        "footer": footer.localize(s.locale).strip() if footer else "",
+        "footer": footer(),
     }
 
 

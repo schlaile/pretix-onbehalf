@@ -430,3 +430,21 @@ def test_footer(ready, ticket):
     make_order(ready, ticket, "AAAAA", [D("25.00")])
     text = pdf_text(settle(ready))
     assert "managing director: Jane Doe" in text and "HRB 12345" in text
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_empty_event_values_fall_back_to_organizer(ready, ticket):
+    from i18nfield.strings import LazyI18nString
+
+    from pretix_onbehalf.settlement import issuer_data
+
+    ready.organizer.settings.invoice_footer_text = "HRB 12345"
+    ready.organizer.settings.invoice_address_from_tax_id = "35000/1"
+    # what saving the invoice settings of the event leaves behind
+    ready.settings.invoice_footer_text = LazyI18nString({"en": "", "de": ""})
+    ready.settings.invoice_address_from_tax_id = ""
+    issuer = issuer_data(ready)
+    assert issuer["footer"] == "HRB 12345" and issuer["tax_id"] == "35000/1"
+    ready.settings.invoice_footer_text = "Event footer"
+    assert issuer_data(ready)["footer"] == "Event footer"

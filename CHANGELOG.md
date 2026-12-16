@@ -14,6 +14,8 @@
 - Fix: saving the organizer settings for the first time failed with an error.
 - Letterhead: a PDF under every page of a settlement, with adjustable space
   at the top and the bottom.
+- Empty values in the invoice settings of an event no longer hide those of
+  the organizer account on settlements.
 - Footer (pretix' invoice footer, e.g. managing directors and commercial
   register) on every page of a settlement, settable on organizer level.
 - Your invoice address and tax IDs on organizer level, as default for all
