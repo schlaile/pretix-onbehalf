@@ -14,6 +14,8 @@
 - Fix: saving the organizer settings for the first time failed with an error.
 - Letterhead: a PDF under every page of a settlement, with adjustable space
   at the top and the bottom.
+- Bank account of the organizer of the event (IBAN, BIC, account holder), also
+  through the API; settlements say where and when the payout is transferred.
 - Empty values in the invoice settings of an event no longer hide those of
   the organizer account on settlements.
 - Footer (pretix' invoice footer, e.g. managing directors and commercial

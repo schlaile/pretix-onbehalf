@@ -284,4 +284,32 @@ class SettlementRenderer(BaseReportlabInvoiceRenderer):
             ]
         )
         story.append(self._table(rows, widths, (len(rows) - 1,)))
+        if not d.get("reverses"):
+            text = self._payment_text(payout)
+            if text:
+                story += [Spacer(1, 6 * mm), self._p(text)]
         return story
+
+    def _payment_text(self, payout):
+        principal = self.data["principal"]
+        amount = self._money(abs(payout))
+        if payout < 0:
+            return _("Please transfer {amount} to us.").format(amount=amount)
+        if payout == 0:
+            return ""
+        iban = principal.get("bank_iban")
+        if not iban:
+            return _("We will transfer {amount} to you within the next few days.").format(
+                amount=amount
+            )
+        account = ["IBAN " + " ".join(iban[i:i + 4] for i in range(0, len(iban), 4))]
+        if principal.get("bank_bic"):
+            account.append("BIC " + principal["bank_bic"])
+        account.append(
+            _("account holder: {name}").format(
+                name=principal.get("bank_account_holder") or principal["name"]
+            )
+        )
+        return _(
+            "We will transfer {amount} to your account within the next few days: {account}."
+        ).format(amount=amount, account=", ".join(account))

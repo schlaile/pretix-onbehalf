@@ -24,8 +24,18 @@ class PrincipalSerializer(serializers.ModelSerializer):
             "tax_notice",
             "external_id",
             "commission_percent",
+            "bank_account_holder",
+            "bank_iban",
+            "bank_bic",
             "active",
         )
+
+    def to_internal_value(self, data):
+        data = data.copy() if hasattr(data, "copy") else dict(data)
+        for key in ("bank_iban", "bank_bic"):
+            if isinstance(data.get(key), str):
+                data[key] = data[key].replace(" ", "").upper()
+        return super().to_internal_value(data)
 
     def validate_external_id(self, value):
         value = (value or "").strip()

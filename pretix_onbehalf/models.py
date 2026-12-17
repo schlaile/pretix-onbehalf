@@ -6,6 +6,7 @@ from django.utils.crypto import get_random_string
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from django_scopes import ScopedManager
 from i18nfield.fields import I18nTextField
+from localflavor.generic.validators import BICValidator, IBANValidator
 from pretix.base.models import LoggedModel
 from pretix.helpers.countries import FastCountryField
 
@@ -69,6 +70,17 @@ class Principal(LoggedModel):
             "unique within the organizer account."
         ),
     )
+    bank_account_holder = models.CharField(
+        max_length=255, blank=True, verbose_name=_("Account holder"),
+        help_text=_("If different from the name."),
+    )
+    bank_iban = models.CharField(
+        max_length=64, blank=True, verbose_name=_("IBAN"), validators=[IBANValidator()],
+        help_text=_("Printed on settlements as the account the payout goes to."),
+    )
+    bank_bic = models.CharField(
+        max_length=11, blank=True, verbose_name=_("BIC"), validators=[BICValidator()],
+    )
     active = models.BooleanField(
         default=True,
         verbose_name=_("Active"),
@@ -113,6 +125,11 @@ class Principal(LoggedModel):
         if self.country:
             lines.append(str(self.country.name))
         return [line for line in lines if line]
+
+    def save(self, *args, **kwargs):
+        self.bank_iban = self.bank_iban.replace(" ", "").upper()
+        self.bank_bic = self.bank_bic.replace(" ", "").upper()
+        super().save(*args, **kwargs)
 
     def is_in_use(self):
         from .settings import events_using_principal

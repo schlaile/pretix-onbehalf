@@ -23,6 +23,9 @@ class PrincipalForm(I18nModelForm):
             "tax_notice",
             "external_id",
             "commission_percent",
+            "bank_account_holder",
+            "bank_iban",
+            "bank_bic",
             "active",
         ]
         widgets = {
@@ -34,6 +37,13 @@ class PrincipalForm(I18nModelForm):
         kwargs["event"] = self.organizer
         super().__init__(*args, **kwargs)
         self.fields["tax_notice"].widget.attrs["rows"] = 2
+
+    def clean_bank_iban(self):
+        # validated without spaces, as printed on bank statements
+        return self.cleaned_data["bank_iban"].replace(" ", "").upper()
+
+    def clean_bank_bic(self):
+        return self.cleaned_data["bank_bic"].replace(" ", "").upper()
 
     def clean_external_id(self):
         value = (self.cleaned_data.get("external_id") or "").strip()

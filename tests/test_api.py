@@ -103,3 +103,16 @@ def test_order_api_contains_snapshot(api_client, event, order, small_business):
     resp = api_client.get("/api/v1/organizers/shop/events/workshop/orders/ABC12/")
     assert resp.status_code == 200
     assert resp.data["plugin_data"]["onbehalf"]["external_id"] == "L-4711"
+
+
+@pytest.mark.django_db
+def test_bank_account(api_client, organizer):
+    data = dict(PAYLOAD, bank_iban="de89 3704 0044 0532 0130 00", bank_bic="cobadeffxxx")
+    resp = api_client.post(BASE, data, format="json")
+    assert resp.status_code == 201, resp.data
+    assert resp.data["bank_iban"] == "DE89370400440532013000"
+    assert resp.data["bank_bic"] == "COBADEFFXXX"
+    resp = api_client.post(
+        BASE, dict(PAYLOAD, external_id="L-2", bank_iban="DE00 1234"), format="json"
+    )
+    assert resp.status_code == 400 and "bank_iban" in resp.data

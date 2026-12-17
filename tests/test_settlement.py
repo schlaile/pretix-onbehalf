@@ -448,3 +448,17 @@ def test_empty_event_values_fall_back_to_organizer(ready, ticket):
     assert issuer["footer"] == "HRB 12345" and issuer["tax_id"] == "35000/1"
     ready.settings.invoice_footer_text = "Event footer"
     assert issuer_data(ready)["footer"] == "Event footer"
+
+
+@pytest.mark.django_db
+@scopes_disabled()
+def test_payment_text(ready, ticket, small_business):
+    make_order(ready, ticket, "AAAAA", [D("100.00")])
+    text = pdf_text(settle(ready)).replace("\n", " ")
+    assert "We will transfer €67.00 to you within the next few days." in text
+    small_business.bank_iban = "DE89 3704 0044 0532 0130 00"
+    small_business.save()
+    make_order(ready, ticket, "BBBBB", [D("100.00")])
+    text = pdf_text(settle(ready)).replace("\n", " ")
+    assert "IBAN DE89 3704 0044 0532 0130 00" in text
+    assert "account holder: Jane Artist" in text
