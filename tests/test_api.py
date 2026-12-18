@@ -116,3 +116,22 @@ def test_bank_account(api_client, organizer):
         BASE, dict(PAYLOAD, external_id="L-2", bank_iban="DE00 1234"), format="json"
     )
     assert resp.status_code == 400 and "bank_iban" in resp.data
+
+
+@pytest.mark.django_db
+def test_write_with_principals_permission(organizer):
+    from pretix.base.models import Team
+    from rest_framework.test import APIClient
+
+    with scopes_disabled():
+        t = Team.objects.create(
+            organizer=organizer, name="Sync", all_events=False,
+            limit_organizer_permissions={
+                "organizer.onbehalf_principals:read": True,
+                "organizer.onbehalf_principals:write": True,
+            },
+        )
+        token = t.tokens.create(name="sync")
+    c = APIClient()
+    c.credentials(HTTP_AUTHORIZATION="Token " + token.token)
+    assert c.post(BASE, PAYLOAD, format="json").status_code == 201

@@ -22,7 +22,7 @@
                 Tickets are still sold for all events. {{ count }} upcoming events still have a problem and would
                 not be sold without transition mode.
             {% endblocktrans %}
-            {% if not blocking %}{% trans "You can finish the transition below." %}{% endif %}
+            {% if not blocking and may_settings %}{% trans "You can finish the transition below." %}{% endif %}
         </div>
     {% endif %}
     {% if blocking %}
@@ -44,10 +44,12 @@
             </tbody>
         </table>
     {% endif %}
+    {% if may_write %}
     <a href="{% url "plugins:pretix_onbehalf:principal.add" organizer=request.organizer.slug %}" class="btn btn-default">
         <span class="fa fa-plus"></span>
         {% trans "Add an organizer" %}
     </a>
+    {% endif %}
     <table class="table table-condensed table-hover">
         <thead>
         <tr>
@@ -61,15 +63,17 @@
         {% for p in principals %}
             <tr{% if not p.active %} class="text-muted"{% endif %}>
                 <td><strong>
-                    <a href="{% url "plugins:pretix_onbehalf:principal.edit" organizer=request.organizer.slug principal=p.id %}">{{ p.name }}</a>
+                    {% if may_write %}<a href="{% url "plugins:pretix_onbehalf:principal.edit" organizer=request.organizer.slug principal=p.id %}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}
                 </strong>{% if not p.active %} ({% trans "inactive" %}){% endif %}</td>
                 <td>{{ p.get_tax_status_display }}</td>
                 <td>{{ p.external_id }}</td>
                 <td class="text-right flip">
+                    {% if may_write %}
                     <a href="{% url "plugins:pretix_onbehalf:principal.edit" organizer=request.organizer.slug principal=p.id %}"
                             class="btn btn-default btn-sm"><i class="fa fa-edit"></i></a>
                     <a href="{% url "plugins:pretix_onbehalf:principal.delete" organizer=request.organizer.slug principal=p.id %}"
                             class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></a>
+                    {% endif %}
                 </td>
             </tr>
         {% empty %}
@@ -77,6 +81,7 @@
         {% endfor %}
         </tbody>
     </table>
+    {% if may_settings %}
     <h2>{% trans "Settings" %}</h2>
     <form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
         {% csrf_token %}
@@ -103,4 +108,5 @@
             <button type="submit" class="btn btn-primary btn-save">{% trans "Save" %}</button>
         </div>
     </form>
+    {% endif %}
 {% endblock %}

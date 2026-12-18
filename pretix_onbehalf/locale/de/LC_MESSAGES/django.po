@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pretix-onbehalf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:31+0100\n"
+"POT-Creation-Date: 2026-12-18 10:36+0100\n"
 "PO-Revision-Date: 2026-11-28 16:10+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -120,7 +120,7 @@ msgstr "Leer lassen, um den Wert des Veranstalterkontos zu verwenden."
 msgid "VAT rate on your commission (%)"
 msgstr "Umsatzsteuersatz auf Ihre Provision (%)"
 
-#: forms.py:90 signals.py:91 signals.py:317
+#: forms.py:90 signals.py:92 signals.py:316
 #: templates/pretix_onbehalf/event_settings.html:5
 #: templates/pretix_onbehalf/settlements.html:12
 #: templates/pretix_onbehalf/settlements.html:51
@@ -289,7 +289,7 @@ msgstr "Kleinunternehmer, berechnet keine Umsatzsteuer"
 msgid "Exempt from VAT for other reasons"
 msgstr "Aus anderen Gründen umsatzsteuerbefreit"
 
-#: models.py:35 templates/pretix_onbehalf/principals.html:54
+#: models.py:35 templates/pretix_onbehalf/principals.html:56
 msgid "Name"
 msgstr "Name"
 
@@ -321,7 +321,7 @@ msgstr "Inländische Steuernummer, falls vorhanden."
 msgid "VAT ID"
 msgstr "USt-IdNr."
 
-#: models.py:51 templates/pretix_onbehalf/principals.html:55
+#: models.py:51 templates/pretix_onbehalf/principals.html:57
 msgid "VAT status"
 msgstr "Umsatzsteuer"
 
@@ -339,7 +339,7 @@ msgstr ""
 "angezeigt. Erforderlich, wenn der Vertragspartner keine Umsatzsteuer "
 "berechnet, z. B. \"Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.\""
 
-#: models.py:67 templates/pretix_onbehalf/principals.html:56
+#: models.py:67 templates/pretix_onbehalf/principals.html:58
 msgctxt "onbehalf"
 msgid "External ID"
 msgstr "Externe ID"
@@ -523,6 +523,43 @@ msgstr ""
 "Den Betrag von {amount} überweisen wir in den nächsten Tagen auf Ihr Konto "
 "{account}."
 
+#: permissions.py:21 signals.py:296
+#: templates/pretix_onbehalf/principals.html:4
+#: templates/pretix_onbehalf/principals.html:6
+msgid "Organizers of events"
+msgstr "Vertragspartner"
+
+#: permissions.py:24
+msgctxt "permission_level"
+msgid "No access"
+msgstr "Kein Zugriff"
+
+#: permissions.py:25
+msgctxt "permission_level"
+msgid "View"
+msgstr "Ansehen"
+
+#: permissions.py:28
+msgctxt "permission_level"
+msgid "View and change"
+msgstr "Ansehen und ändern"
+
+#: permissions.py:30
+msgid ""
+"Includes changing the organizer of an event that already has orders. The "
+"settings of the plugin require the organizer settings."
+msgstr ""
+"Einschließlich der Änderung des Vertragspartners einer Veranstaltung mit "
+"Bestellungen. Die Einstellungen des Plugins erfordern die Einstellungen des "
+"Veranstalterkontos."
+
+#: permissions.py:36
+msgid ""
+"Settlements are part of the orders of an event and follow its permissions."
+msgstr ""
+"Abrechnungen gehören zu den Bestellungen einer Veranstaltung und folgen "
+"deren Rechten."
+
 #: settlement.py:74
 msgid "This event is not organized by somebody else."
 msgstr "Diese Veranstaltung hat keinen anderen Vertragspartner."
@@ -593,7 +630,7 @@ msgstr ""
 msgid "This settlement can not be reversed."
 msgstr "Diese Abrechnung kann nicht storniert werden."
 
-#: signals.py:46
+#: signals.py:47
 msgid ""
 "Tickets for this event can currently not be sold due to a configuration "
 "problem. Please contact the organizer."
@@ -601,7 +638,7 @@ msgstr ""
 "Tickets für diese Veranstaltung können wegen eines Konfigurationsproblems "
 "derzeit nicht verkauft werden. Bitte wenden Sie sich an den Veranstalter."
 
-#: signals.py:95
+#: signals.py:96
 msgid ""
 "Transition mode: tickets are still sold, but this needs to be fixed before "
 "the transition can be finished."
@@ -609,27 +646,27 @@ msgstr ""
 "Übergangsbetrieb: Tickets werden weiter verkauft, aber dies muss behoben "
 "sein, bevor der Übergangsbetrieb beendet werden kann."
 
-#: signals.py:167
+#: signals.py:168
 msgid "No VAT is charged as the organizer is a small business owner."
 msgstr "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
 
-#: signals.py:227
+#: signals.py:228
 msgid "Organizer of the event (on whose behalf tickets are sold)"
 msgstr "Vertragspartner (in dessen Namen verkauft wird)"
 
-#: signals.py:232
+#: signals.py:233
 msgid "Address of the organizer of the event"
 msgstr "Adresse des Vertragspartners"
 
-#: signals.py:237
+#: signals.py:238
 msgid "Statement: sold in the name and on behalf of the organizer"
 msgstr "Hinweis: Verkauf im Namen und auf Rechnung des Vertragspartners"
 
-#: signals.py:263
+#: signals.py:264
 msgid "Select an active organizer of this organizer account."
 msgstr "Wählen Sie einen aktiven Vertragspartner dieses Veranstalterkontos."
 
-#: signals.py:270
+#: signals.py:271
 msgid ""
 "The organizer of the event can not be changed any more since orders exist "
 "for this event."
@@ -637,12 +674,7 @@ msgstr ""
 "Der Vertragspartner kann nicht mehr geändert werden, da für diese "
 "Veranstaltung bereits Bestellungen existieren."
 
-#: signals.py:297 templates/pretix_onbehalf/principals.html:4
-#: templates/pretix_onbehalf/principals.html:6
-msgid "Organizers of events"
-msgstr "Vertragspartner"
-
-#: signals.py:337 templates/pretix_onbehalf/settlements.html:5
+#: signals.py:336 templates/pretix_onbehalf/settlements.html:5
 msgid "Settlement"
 msgstr "Abrechnung"
 
@@ -686,7 +718,7 @@ msgstr ""
 
 #: templates/pretix_onbehalf/event_settings.html:42
 #: templates/pretix_onbehalf/principal_edit.html:15
-#: templates/pretix_onbehalf/principals.html:103
+#: templates/pretix_onbehalf/principals.html:108
 msgid "Save"
 msgstr "Speichern"
 
@@ -698,7 +730,7 @@ msgstr "Vertragspartner löschen:"
 msgid "Are you sure you want to delete this organizer?"
 msgstr "Möchten Sie diesen Vertragspartner wirklich löschen?"
 
-#: templates/pretix_onbehalf/principal_delete.html:10 views.py:168
+#: templates/pretix_onbehalf/principal_delete.html:10 views.py:179
 msgid "This organizer is used by events and can only be deactivated."
 msgstr ""
 "Dieser Vertragspartner wird von Veranstaltungen verwendet und kann nur "
@@ -717,7 +749,7 @@ msgid "Organizer of events:"
 msgstr "Vertragspartner:"
 
 #: templates/pretix_onbehalf/principal_edit.html:8
-#: templates/pretix_onbehalf/principals.html:49
+#: templates/pretix_onbehalf/principals.html:50
 msgid "Add an organizer"
 msgstr "Vertragspartner hinzufügen"
 
@@ -791,23 +823,23 @@ msgstr "Shop live"
 msgid "Event series"
 msgstr "Veranstaltungsreihe"
 
-#: templates/pretix_onbehalf/principals.html:65
+#: templates/pretix_onbehalf/principals.html:67
 msgid "inactive"
 msgstr "deaktiviert"
 
-#: templates/pretix_onbehalf/principals.html:76
+#: templates/pretix_onbehalf/principals.html:80
 msgid "No organizers have been entered yet."
 msgstr "Es sind noch keine Vertragspartner eingetragen."
 
-#: templates/pretix_onbehalf/principals.html:80
+#: templates/pretix_onbehalf/principals.html:85
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: templates/pretix_onbehalf/principals.html:91
+#: templates/pretix_onbehalf/principals.html:96
 msgid "Your address on invoices and settlements"
 msgstr "Ihre Angaben auf Rechnungen und Abrechnungen"
 
-#: templates/pretix_onbehalf/principals.html:93
+#: templates/pretix_onbehalf/principals.html:98
 msgid ""
 "Default for all events of this organizer account, including events you "
 "organize yourself: pretix uses it on its invoices, this plugin on "
@@ -880,36 +912,36 @@ msgstr "Neu berechnen"
 msgid "Issue settlement"
 msgstr "Abrechnung ausstellen"
 
-#: views.py:95 views.py:149 views.py:259
+#: views.py:106 views.py:160 views.py:270
 msgid "Your changes have been saved."
 msgstr "Ihre Änderungen wurden gespeichert."
 
-#: views.py:97 views.py:114
+#: views.py:108 views.py:125
 msgid "Your changes could not be saved."
 msgstr "Ihre Änderungen konnten nicht gespeichert werden."
 
-#: views.py:131
+#: views.py:142
 msgid "The organizer has been created."
 msgstr "Der Vertragspartner wurde angelegt."
 
-#: views.py:173
+#: views.py:184
 msgid "The selected object has been deleted."
 msgstr "Das ausgewählte Objekt wurde gelöscht."
 
-#: views.py:226
+#: views.py:237
 msgid "The organizer of the event can not be changed any more."
 msgstr "Der Vertragspartner kann nicht mehr geändert werden."
 
-#: views.py:263
+#: views.py:274
 msgid "We could not save your changes. See below for details."
 msgstr ""
 "Ihre Änderungen konnten nicht gespeichert werden. Details finden Sie unten."
 
-#: views.py:330
+#: views.py:341
 msgid "You do not have permission to do this."
 msgstr "Dazu fehlt Ihnen die Berechtigung."
 
-#: views.py:350 views.py:379
+#: views.py:361 views.py:390
 #, python-brace-format
 msgid "Settlement {number} has been issued."
 msgstr "Die Abrechnung {number} wurde ausgestellt."

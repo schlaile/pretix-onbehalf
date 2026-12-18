@@ -42,6 +42,11 @@ can see that the contract is concluded with the artist and not with the shop.
   the bottom is adjustable. To convert an EPS:
   `gs -dNOPAUSE -dBATCH -dSAFER -sPAPERSIZE=a4 -dFIXEDMEDIA -sDEVICE=pdfwrite
   -sColorConversionStrategy=RGB -dEmbedAllFonts=true -sOutputFile=letterhead.pdf letterhead.eps`
+- **Permissions**: the team permission "Organizers of events" (organizer
+  level: view, or view and change) grants the list and editing of organizers
+  without the organizer settings, which still grant everything and are needed
+  for the plugin settings. Settlements follow the order permissions of the
+  event (view: read, issue and reverse: change).
 - **Transition mode** (organizer account → Settings → Organizers of events),
   on by default after installation: events are sold even if they have a
   problem and the shop shows no statement for events without a selection.

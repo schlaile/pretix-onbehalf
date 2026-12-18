@@ -28,4 +28,4 @@ class PluginApp(PluginConfig):
         compatibility = "pretix>=2026.1.0"
 
     def ready(self):
-        from . import signals  # NOQA
+        from . import permissions, signals  # NOQA

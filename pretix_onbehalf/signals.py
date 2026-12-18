@@ -32,6 +32,7 @@ from pretix.presale.signals import (
 from rest_framework import serializers
 
 from .checks import event_issues
+from .permissions import PRINCIPALS_READ
 from .settings import SELF, SETTING_KEY, get_selection, in_transition
 from .snapshot import (
     META_KEY,
@@ -287,9 +288,7 @@ def api_validate_settings(sender, settings_dict, **kwargs):
 
 @receiver(nav_organizer, dispatch_uid="onbehalf_nav_organizer")
 def nav_orga(sender, request=None, organizer=None, **kwargs):
-    if not request.user.has_organizer_permission(
-        organizer, "organizer.settings.general:write", request=request
-    ):
+    if not request.user.has_organizer_permission(organizer, PRINCIPALS_READ, request=request):
         return []
     url = resolve(request.path_info)
     return [

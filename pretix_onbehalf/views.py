@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -36,7 +36,7 @@ from .settlement import (
 )
 from .signals import validate_selection
 
-ORGA_PERMISSION = "organizer.settings.general:write"
+from .permissions import PRINCIPALS_READ, PRINCIPALS_WRITE, SETTINGS
 
 
 def _changes(form, obj):
@@ -45,7 +45,12 @@ def _changes(form, obj):
 
 class PrincipalMixin(OrganizerDetailViewMixin, OrganizerPermissionRequiredMixin):
     model = Principal
-    permission = ORGA_PERMISSION
+    permission = PRINCIPALS_WRITE
+
+    def may(self, permission):
+        return self.request.user.has_organizer_permission(
+            self.request.organizer, permission, request=self.request
+        )
 
     def get_object(self, queryset=None):
         return get_object_or_404(
@@ -62,6 +67,7 @@ class PrincipalMixin(OrganizerDetailViewMixin, OrganizerPermissionRequiredMixin)
 class PrincipalListView(PrincipalMixin, ListView):
     template_name = "pretix_onbehalf/principals.html"
     context_object_name = "principals"
+    permission = PRINCIPALS_READ
 
     def get_queryset(self):
         return Principal.objects.filter(organizer=self.request.organizer)
@@ -75,14 +81,19 @@ class PrincipalListView(PrincipalMixin, ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["settings_form"] = kwargs.get("settings_form") or self.get_settings_form()
-        ctx["issuer_fields"] = [ctx["settings_form"][k] for k in ISSUER_FIELDS]
+        ctx["may_write"] = self.may(PRINCIPALS_WRITE)
+        ctx["may_settings"] = self.may(SETTINGS)
+        if ctx["may_settings"]:
+            ctx["settings_form"] = kwargs.get("settings_form") or self.get_settings_form()
+            ctx["issuer_fields"] = [ctx["settings_form"][k] for k in ISSUER_FIELDS]
         ctx["transition"] = in_transition(self.request.organizer)
         ctx["blocking"] = blocking_events(self.request.organizer)
         return ctx
 
     @transaction.atomic
     def post(self, request, *args, **kwargs):
+        if not self.may(SETTINGS):
+            raise PermissionDenied()
         form = self.get_settings_form()
         if form.is_valid():
             form.save()
@@ -181,7 +192,7 @@ class EventPrincipalView(EventSettingsViewMixin, EventPermissionRequiredMixin, F
 
     def may_change_after_sales(self):
         return self.request.user.has_organizer_permission(
-            self.request.organizer, ORGA_PERMISSION, request=self.request
+            self.request.organizer, PRINCIPALS_WRITE, request=self.request
         )
 
     def has_orders(self):

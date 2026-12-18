@@ -1,11 +1,15 @@
 from django.db import transaction
 from django.http import FileResponse
 from django_filters.rest_framework import CharFilter, DjangoFilterBackend, FilterSet, NumberFilter
+from pretix.base.models import Device
+from pretix.base.models.organizer import TeamAPIToken
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import SAFE_METHODS
 
 from .models import Principal, Settlement, SettlementPosition
+from .permissions import PRINCIPALS_WRITE
 
 
 class PrincipalSerializer(serializers.ModelSerializer):
@@ -63,7 +67,17 @@ class PrincipalViewSet(viewsets.ModelViewSet):
     serializer_class = PrincipalSerializer
     queryset = Principal.objects.none()
     permission = None
-    write_permission = "organizer.settings.general:write"
+
+    def _get_permission_name(self, request):
+        if request.method in SAFE_METHODS:
+            return self.permission
+        # Any of PRINCIPALS_WRITE.  pretix itself checks a tuple on organizer
+        # level against the event permissions, so name the one that is held.
+        holder = request.auth if isinstance(request.auth, (TeamAPIToken, Device)) else request.user
+        for perm in PRINCIPALS_WRITE:
+            if holder.has_organizer_permission(request.organizer, perm, request=request):
+                return perm
+        return PRINCIPALS_WRITE[0]
     filter_backends = (DjangoFilterBackend,)
     filterset_fields = ("external_id", "active")
 

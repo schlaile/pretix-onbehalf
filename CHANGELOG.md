@@ -14,6 +14,9 @@
 - Fix: saving the organizer settings for the first time failed with an error.
 - Letterhead: a PDF under every page of a settlement, with adjustable space
   at the top and the bottom.
+- Own team permission "Organizers of events" (view / view and change), so
+  that managing them does not need the organizer settings. Teams with the
+  organizer settings keep full access; the plugin settings still need them.
 - Bank account of the organizer of the event (IBAN, BIC, account holder), also
   through the API; settlements say where and when the payout is transferred.
 - Empty values in the invoice settings of an event no longer hide those of
